@@ -332,7 +332,7 @@ Existing types retained:
 
 - **REQ-PROJ-SPEC-01**: The system shall support a `SpecificationPackage` entry type linked to `ResourceSpecification` on Layer 1 activation, indexing all know-how artifacts for a project-type NDO without embedding file content in the entry.
 - **REQ-PROJ-SPEC-02**: The system shall classify specification artifacts using typed slots aligned with OSHWA best-practice elements and Open Know-How documentation fields (§4.2 table).
-- **REQ-PROJ-SPEC-03**: All file, repository, and manifest pointers shall be attached via `CapabilitySlot` links of type `DigitalAsset` on the Layer 0 `NondominiumIdentity` hash (REQ-NDO-L1-06); `SpecificationPackage` shall reference those slots by hash.
+- **REQ-PROJ-SPEC-03**: All file, repository, and manifest pointers shall be attached via `CapabilitySlot` links of type `DigitalAsset` on the Layer 0 `NondominiumIdentity` hash (REQ-NDO-L1-06); `SpecificationPackage` shall reference those slots by hash. For **software-module OVN-licensed** NDOs, this package is the **canonical trusted source** (`REQ-OVN-ASSET-01/02`); a single repository pointer is acceptable until versioning DAG lands (`REQ-OVN-ASSET-03`, `ndo-versioning.md`). Hardware-design completeness/license binding awaits `REQ-OVN-HW-*`.
 - **REQ-PROJ-SPEC-04**: The system shall distinguish **original design files** from **auxiliary design files** in `ArtifactRef.is_original` and enforce that auxiliary files never satisfy original-file requirements alone (OSHWA).
 
 ### 7.2 Metadata and discoverability (Open Know-How Level 1)

@@ -2,7 +2,7 @@
 
 The Governance zome implements the core economic coordination and validation infrastructure for the nondominium ecosystem, providing ValueFlows-compliant economic event logging, commitment management, Private Participation Receipt (PPR) reputation system, and comprehensive agent validation workflows. It serves as the governance backbone enabling decentralized resource sharing with embedded accountability and cryptographically-secured reputation tracking.
 
-**Post-MVP (target architecture):** unified transition evaluation is specified to optionally enforce **Unyt** economic closure (`EconomicAgreement` rules, `rave_hash`; `documentation/requirements/ndo_prima_materia.md` §6.6) and **Flowsta** identity checks (`IdentityVerification`, `FlowstaIdentity`; §6.7). See `documentation/archives/governance.md` §3.7, `documentation/requirements/post-mvp/unyt-integration.md`, and `documentation/requirements/post-mvp/flowsta-integration.md`. MVP coordinator paths (e.g. promotion validation) precede that consolidation.
+**Post-MVP (target architecture):** unified transition evaluation is specified to optionally enforce **Unyt** economic closure (`EconomicAgreement` rules, `rave_hash`; `documentation/requirements/ndo_prima_materia.md` §6.6) and **Flowsta** identity checks (`IdentityVerification`, `FlowstaIdentity`; §6.7). **OVN License** software-module stewardship grants, BenefitReceipt→BRA, and protocol 0.0001% trickle are specified in `documentation/requirements/post-mvp/ovn-license-integration.md` and `documentation/specifications/specifications.md` §8. See also `documentation/requirements/post-mvp/unyt-integration.md` §11.5 and `documentation/requirements/post-mvp/flowsta-integration.md`. MVP coordinator paths (e.g. promotion validation) precede that consolidation.
 
 ## Core Data Structures
 
@@ -756,6 +756,7 @@ Returns all contributions from a given agent (provider) via the `AgentToContribu
 
 Creates the first benefit redistribution `Agreement` (version 1) for an NDO.
 Agreements are versioned (monotonic), undeletable, and linked to the NDO identity hash.
+**Post-MVP:** every Agreement MUST include the immutable protocol BRA clause (0.0001% of currency inflows to the Nondominium protocol NDO) per `REQ-OVN-PROTO-04` / `REQ-NDO-EXT-19`; Unyt templates in `unyt-integration.md` §11.5.
 
 **Input**:
 ```rust

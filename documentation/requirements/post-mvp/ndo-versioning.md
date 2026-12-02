@@ -8,7 +8,9 @@ Versioning in Nondominium is about **variations of a Resource over time and acro
 
 This capability is explicitly **post-MVP / future development**. The first proof-of-concept will operate without full versioning semantics; these requirements describe how we want to extend the system later.
 
-More on the OVN license: `https://github.com/Sensorica/ovn-license/tree/v2.0`  
+**Canonical package now vs versioning later:** OVN License software-module NDOs require a Layer-1 canonical information store now (`REQ-OVN-ASSET-01/02` — single repo/package acceptable). Full version DAG / multi-version canonical history remains **this document** and `REQ-OVN-ASSET-03`. Do not claim multi-version history ships with the first asset-store REQs. See [`ovn-license-integration.md`](ovn-license-integration.md) §6 and `implementation_plan.md` §12.8 Phase C.
+
+More on the OVN license (Drive draft normative when frozen; repo LICENSE.md historical): [About Licensing](https://docs.google.com/document/d/12E9LpzyZGY8WS8PnomUOicMgAhLC9Q2X2yoOmV0zsYs/edit); older sketch: `https://github.com/Sensorica/ovn-license/tree/v2.0`  
 More on the OVN model: `https://ovn.world/`
 
 ---

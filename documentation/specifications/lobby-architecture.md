@@ -114,7 +114,7 @@ model and the role of the agent face.
 | **Governs** | Agents: membership, work logs, soft links | How agents interact with the collective as a Resource |
 | **Can hold custody** | No | No — custody is held by the collective's **agent face** (`AgentContext` as `primary_accountable`, post-MVP) |
 | **Accumulates reputation** | No | No — reputation (EconomicEvents, PPRs) accrues to the agent face. Contribution links record individuals' association with the NDO. |
-| **Governance layer** | Flat group rules (coordination, cultural) | Full NDO governance (AccountableAgents, lifecycle, Agreement) |
+| **Governance layer** | Membership, soft links, **and venture BRA for Group-received benefits** (revised `REQ-GROUP-17` / `REQ-OVN-L-09`) | Full NDO artifact governance (AccountableAgents, lifecycle, NDO Agreement, stewardship grants); protocol 0.0001% BRA clause on every NDO Agreement (`REQ-OVN-PROTO-04`) |
 | **Permanent** | No — can be abandoned | Yes — `NondominiumIdentity` is immutable and permanent |
 
 A group typically **creates and coordinates around** an organization-NDO but does not become it:

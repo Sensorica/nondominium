@@ -711,8 +711,10 @@ For the generic NDO, the implication is: **do not model intangible resources as 
 | Digital resources (composable, integrity) | Digital Resource Integrity | 🔄 Planned |
 | Versioning / DAG evolution | `NdoHardLink` (Component/DerivedFrom/Supersedes) + `versioning.md` full DAG | 🔄 Partial (`NdoHardLink` ✅; full DAG planned) |
 | Contribution tracking | PPR system, `Contribution` entry, Layer 2 EconomicEvents | ✅ Implemented (PPR structures + `Contribution`; Layer 2 NDO link pending) |
-| OVN license / contribution propagation | `Contribution` + versioning upstream propagation | 🔄 Partial (`Contribution` ✅; upstream propagation not) |
-| Benefit redistribution / economic agreements | `Agreement` + `BenefitClause` on NDO identity | 🔄 Partial (data model ✅; Unyt/RAVE wiring not) |
+| OVN license / contribution propagation | `Contribution` + versioning upstream propagation; software-module + protocol overlay in `ovn-license-integration.md` | 🔄 Partial (`Contribution` ✅; stewardship grant / transfer / cascade settlement not) |
+| Benefit redistribution / economic agreements | `Agreement` + `BenefitClause` on NDO identity; dual-level BRA + 0.0001% protocol trickle (`REQ-OVN-L-09`, `REQ-OVN-PROTO-04`) | 🔄 Partial (data model ✅; Unyt/RAVE + BenefitReceipt wiring not) |
+| Canonical software package store | Layer 1 DigitalAsset / CapabilitySlot (`REQ-OVN-ASSET-*`, `REQ-NDO-L1-06`) | 🔄 Planned (single repo now; versioning later) |
+| Protocol Nondominium NDO bootstrap | HardLink every NDO; Group anchor (`REQ-OVN-PROTO-01–03`) | ❌ Planned |
 | Economic settlement | Unyt integration | 🔄 Planned (post-MVP) |
 | Cross-app identity / DID | `FlowstaIdentity` CapabilitySlot via Flowsta agent linking (`ndo_prima_materia.md` Section 6.7) | 🔄 Planned (post-MVP) |
 | Agent key recovery | Flowsta Vault BIP39 recovery, auto-backup, CAL-compliant data export | 🔄 Planned (post-MVP) |

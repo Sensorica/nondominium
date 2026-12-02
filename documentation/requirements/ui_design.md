@@ -79,6 +79,14 @@ Clicking an NDO card navigates to `/ndo/:hash`.
 - **Fork this NDO** button — opens the fork friction modal; visible only when the Holochain conductor is connected and the UI has resolved the user's agent key
 - Tabs: Resources, Governance, Composition, Activity (stubs for post-MVP content)
 
+**Post-MVP UI (OVN License / protocol sustainability)** — normative: `ovn-license-integration.md`, `requirements.md` §4.7, `specifications.md` §8:
+
+- Show software-module **license identity/version** on qualifying Digital Commons/Nondominium software NDOs (`REQ-OVN-L-01`).
+- Surface the bootstrap **Nondominium protocol NDO** in every Group (always anchored) and in Lobby discovery (`REQ-OVN-PROTO-01/02`).
+- Stewardship-grant acceptance UX on improvement accept; legal steward display (`REQ-OVN-L-06/07`).
+- Fork flow MUST retain license/lineage/grant restraints messaging (`REQ-OVN-L-11`); actual grant inheritance is backend.
+- External-use portal later (`REQ-OVN-N-04`); do not invent fee UI until Drive software draft freezes.
+
 ---
 
 ### Browse NDOs

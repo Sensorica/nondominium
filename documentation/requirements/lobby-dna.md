@@ -275,11 +275,24 @@ lifecycle_stage, property_regime, resource_nature) inside each group cell.
 
 - **REQ-GROUP-16**: Groups have their own governance rules, stored as `GroupGovernanceRule`
   entries. MVP: governance rules are flat string key-value pairs.
-- **REQ-GROUP-17**: Group governance governs group-internal concerns only: membership,
-  coordination norms, and soft link management. Group governance does NOT govern
-  contributions, benefit distribution, or smart agreements (these belong to NDO governance).
-- **REQ-GROUP-18**: NDO governance supersedes group governance. If an NDO's governance rules
-  conflict with a group's rules, the NDO rules take precedence for any action on that NDO.
+- **REQ-GROUP-17**: Group governance covers membership, coordination norms, soft-link
+  management, **and venture-level benefit redistribution for benefits the Group receives**
+  (OVN dual-level BRA — `REQ-OVN-L-09`, `REQ-OVN-PROTO-04/05`). When a Group receives
+  tangible/currency benefits, its Group BRA SHALL immediately allocate the peer-governed
+  first-layer share to dependency NDOs (or their settlement rails), then redistribute the
+  remainder under Group rules. **NDO-level** BRA, smart-agreement templates on the NDO,
+  acceptance into the canonical artifact, stewardship grants, and contribution transfer
+  remain under **NDO governance** (not Group governance). Soft links and work-context
+  planning stay Group/work-context concerns until promoted or accepted by the NDO.
+  **Falsifier:** a Group that receives currency benefits with no path to first-layer NDO
+  payout while claiming OVN License / protocol overlay compliance; or a Group rule that
+  unilaterally rewrites what enters a covered NDO’s canonical set.
+  **Cross-ref:** [ovn-license-integration.md](post-mvp/ovn-license-integration.md) §7.
+- **REQ-GROUP-18**: NDO governance supersedes group governance for actions on that NDO’s
+  artifact (lifecycle, acceptance, license binding, NDO BRA on NDO-received shares). If an
+  NDO’s governance rules conflict with a group’s rules on those matters, the NDO rules take
+  precedence. Group venture BRA for Group-received benefits (REQ-GROUP-17) does not override
+  NDO artifact rules.
 
 ### 5.6 Group model by deployment mode
 
@@ -427,12 +440,28 @@ Entry type name: `Agreement` (aligned with VF vocabulary `vf:Agreement`); referr
 - **REQ-NDO-EXT-15**: When a `NdoHardLink` of type `Component` is created, the originating
   NDO's smart agreement should be updated to include a cascade benefit rule to the component
   NDO, implementing the OVN license benefit cascade. (Automated post-MVP via Unyt; manual
-  in MVP.)
+  in MVP.) Complements protocol trickle `REQ-OVN-PROTO-04` (0.0001% to Nondominium NDO)
+  and dual-level BRA `REQ-OVN-L-09`.
   **Status:** ❌ Not automated — manual process only; Unyt integration post-MVP.
 - **REQ-NDO-EXT-16**: `BeneficiaryRef` supports both `Agent(AgentPubKey)` and
   `NdoComponent { ndo_dna_hash, ndo_identity_hash }`, allowing benefits to flow recursively
   through the NDO composition graph.
   **Status:** ✅ Implemented in shared types / integrity zome.
+
+### 6.4 OVN License protocol hooks (post-MVP)
+
+Normative detail: [ovn-license-integration.md](post-mvp/ovn-license-integration.md).
+
+- **REQ-NDO-EXT-17**: On Group create (and membership ensure), the Group SHALL anchor/associate
+  the bootstrap **Nondominium protocol NDO** (`REQ-OVN-PROTO-01`, `REQ-OVN-PROTO-02`) so it
+  is discoverable in every Group. **Status:** ❌ Not implemented.
+- **REQ-NDO-EXT-18**: On every NDO create, the system SHALL create an immutable `NdoHardLink`
+  to the Nondominium protocol NDO (`REQ-OVN-PROTO-03`), in addition to any resource-specific
+  links. **Status:** ❌ Not implemented.
+- **REQ-NDO-EXT-19**: Every NDO `Agreement` SHALL include the immutable protocol BRA clause
+  (0.0001% of currency inflows to the protocol NDO) from the standard smart-agreement
+  template (`REQ-OVN-PROTO-04`). Creators MAY customize other clauses; they MUST NOT remove
+  the protocol clause. **Status:** ❌ Not implemented.
 
 ---
 
@@ -488,8 +517,12 @@ It governs:
 - Who may join the group (invite code validation)
 - Who may create or delete soft links
 - Coordination norms and cultural rules
+- **Venture BRA for benefits the Group receives** (first-layer dependency payouts, then
+  remainder under Group rules) — revised `REQ-GROUP-17` / `REQ-OVN-L-09`
 
-Group governance does NOT govern contributions, benefit distribution, or smart agreements.
+Group governance does **not** govern NDO artifact acceptance, stewardship grants, NDO-level
+smart-agreement templates (including the immutable protocol 0.0001% clause), or NDO BRA on
+NDO-received shares — those remain NDO governance (`REQ-GROUP-18`).
 
 ### 8.3 Lobby (no governance)
 
@@ -509,7 +542,7 @@ Brainstorm of 2026-10-27, restated here as requirements. Each level is sovereign
   **Status:** ✅ Lifecycle implemented (Layer 0, #80); design choice and fork governance partial.
 - **REQ-SOV-03**: A work context governs which NDOs it works with, the soft links it makes, the direction it develops in, what it submits to an NDO as a version or update, activity management, and the order of contributions before they reach the NDO.
   **Falsifier:** a work-context rule that acts on something outside this list, or something in this list that only the NDO or the federation can decide.
-  **Status:** ❌ Not implemented (v0.2). Benefit redistribution is deliberately absent from this list: REQ-GROUP-17 places it with NDO governance, and whether work-context contribution tables change that is open.
+  **Status:** ❌ Not implemented (v0.2). Venture BRA for Group-received benefits is Group-scoped under revised REQ-GROUP-17 / REQ-OVN-L-09; NDO BRA and artifact acceptance remain NDO-scoped. Whether work-context contribution tables further refine venture BRA is open.
 - **REQ-SOV-04**: The federation governs the list of work contexts, the overall strategy, the link to the macro level and common policies across work contexts.
   **Falsifier:** a federation rule that acts on a single NDO's lifecycle or on a work context's internal organization.
   **Status:** ❌ Not implemented. Which component holds federation governance in Moss is open: Moss groups carry no governance of their own.

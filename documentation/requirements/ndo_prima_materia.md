@@ -775,6 +775,8 @@ Add `EconomicAgreement` to the `GovernanceRuleType` enum and define the `Economi
 
 The governance zome's `evaluate_transition_request` function is extended to: (a) check for `EconomicAgreement` governance rules when processing relevant `VfAction` events; (b) require a `rave_hash` in transition requests when such a rule exists; (c) validate the RAVE via cross-DNA call to the Unyt cell; (d) link the RAVE hash into the generated PPR via `settlement_rave_hash`. This phase delivers: full enforcement, automatic settlement, and the complete PPR↔RAVE provenance chain. The NDO becomes a fully self-pricing economic actor.
 
+**OVN License / protocol sustainability (instantiation constraint):** Nondominium BRA Smart Agreement templates MUST carry the immutable **0.0001%** protocol trickle to the bootstrap Nondominium NDO and fire on `BenefitReceipt` events (`REQ-OVN-PROTO-04/05`, `REQ-UNYT-OVN-*`). Software-module OVN License binding, stewardship grants, and dual-level BRA are specified in [`ovn-license-integration.md`](post-mvp/ovn-license-integration.md). CapabilitySlot tools attached to the protocol NDO SHOULD be fundable from that NDO’s treasury under its governance (`REQ-OVN-PROTO-09`). Hardware-design license module remains deferred (`REQ-OVN-HW-*`).
+
 ### 6.7 Identity and Authentication Slots — Flowsta Integration
 
 *A detailed analysis of the `FlowstaIdentity` slot type, its relationship to the agent identity surface (Section 6.5), and the three-phase integration path.*
@@ -1613,6 +1615,20 @@ Source-NDO introduces `Source` as a third ontological primitive — neither Agen
 - Source-to-Source links (`yields`, `conditions`, `providedBy`) are native DHT link types, enabling representation of source hierarchies (watershed → river) and ecological coupling (forest conditions river flow).
 
 **COP alignment:** Source-NDO is a direct application of the black-box principle (Ashby 1956; Snowden & Boone 2007): complex ecological systems cannot be fully modelled; governance must be enacted on observable periphery (boundary events), not on claimed interior knowledge. The `complex_interior: true` flag on `SourceProfile` makes this epistemological stance machine-readable.
+
+### 11.9 OVN License Integration
+
+> **Status:** 🔄 **Post-MVP — designed (docs).** Normative: [`ovn-license-integration.md`](post-mvp/ovn-license-integration.md). Specs: `specifications.md` §8. Plan: `implementation_plan.md` §12.8. PRD: `requirements.md` §4.7.
+
+**Software module (now):** Digital + Commons/Nondominium software NDOs bind OVN License software-module terms (R1–R12 → `REQ-OVN-L-*`). Stewardship grants, legal steward, dual-level BRA, external-use class, fork inheritance, evidence export.
+
+**Protocol overlay (all NDOs):** bootstrap Nondominium NDO; HardLink from every NDO; immutable **0.0001%** currency-inflow trickle; BenefitReceipt trigger; protocol treasury via NDO governance; CapabilitySlot funding (`REQ-OVN-PROTO-*`).
+
+**Canonical package:** Layer 1 DigitalAsset store (`REQ-OVN-ASSET-*`); single repo now; versioning DAG later (§11.2).
+
+**Hardware module:** deferred (`REQ-OVN-HW-*`) — do not cover hardware designs under the software module.
+
+**Group BRA:** revised `REQ-GROUP-17` — Groups redistribute venture benefits they receive; NDO BRA applies to NDO-received shares.
 
 ---
 

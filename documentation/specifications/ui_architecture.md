@@ -529,6 +529,7 @@ Fork requests are intentionally non-trivial by design (see `ui_design.md` Fork s
 - **CTA**: copy initiator's `AgentPubKey` (base64) to clipboard for out-of-band contact.
 - **Visibility**: Fork button visible to any authenticated user (anyone with `myAgentPubKey` set).
 - Full fork submission (claim, vote, Unyt stake) is post-MVP.
+- **OVN License (post-MVP):** forks of software-module covered NDOs MUST carry license identity/version, lineage, and stewardship-grant restraints (`REQ-OVN-L-11`); UI should state that prior commons contributions cannot be privatized by dropping grants. Protocol HardLink to the Nondominium NDO remains (`REQ-OVN-PROTO-03`).
 
 ---
 

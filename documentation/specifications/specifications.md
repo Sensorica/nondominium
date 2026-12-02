@@ -1607,3 +1607,136 @@ The dev runtime is the **browser** (Electron/`hc-spin` superseded). `scripts/lau
 - UI-only `localStorage` keys are namespaced via `devStorageKey(base)` → `${base}__a{agent}`.
 
 Full detail: `documentation/specifications/ui_architecture.md §15`.
+
+## 8. OVN License and Protocol Sustainability (Post-MVP Spec)
+
+> **Normative requirements:** [`requirements/post-mvp/ovn-license-integration.md`](../requirements/post-mvp/ovn-license-integration.md) (REQ-OVN-*).  
+> **PRD summary:** `requirements.md` §4.7. **Implementation checklist:** `implementation_plan.md` §12.8.  
+> Software module only for now; hardware module deferred (`REQ-OVN-HW-*`).
+
+### 8.1 License binding on Layer 0 / Agreement
+
+Software-module covered NDOs (`Digital` + `Commons`|`Nondominium` + software artifact class) SHALL expose queryable fields (on `NondominiumIdentity`, linked Agreement, or both):
+
+```rust
+pub struct OvnLicenseBinding {
+    pub license_module: OvnLicenseModule, // Software (Hardware reserved)
+    pub license_id: String,               // e.g. "OVN-License"
+    pub license_version: String,          // Drive draft version label when frozen
+    pub property_regime: PropertyRegime,  // Commons | Nondominium
+    pub coverage_explicit: bool,          // true = intentionally covered; presence ≠ coverage
+}
+```
+
+### 8.2 Commons Stewardship Grant and legal steward
+
+On improvement acceptance into a covered NDO:
+
+```rust
+pub struct CommonsStewardshipGrant {
+    pub ndo_identity_hash: ActionHash,
+    pub contribution_hashes: Vec<ActionHash>,
+    pub author: AgentPubKey,
+    pub grant_terms_hash: String,         // hash of grant terms text/version
+    pub legal_steward: LegalStewardRef,   // Custodian and/or RepresentationConferred agent
+    pub settlement_destination: SettlementDestination,
+    pub signed_at: Timestamp,
+}
+
+pub enum LegalStewardRef {
+    Custodian { org_name: String, agent: Option<AgentPubKey> },
+    NamedRepresentative(AgentPubKey),
+    Dual { custodian: Box<LegalStewardRef>, representative: AgentPubKey },
+}
+
+/// Separable capacities (REQ-OVN-L-07): initiate | standing | receive_funds
+pub struct LegalStewardRole {
+    pub stewards: LegalStewardRef,
+    pub can_initiate: bool,
+    pub can_hold_standing: bool,
+    pub receive_funds_destination: SettlementDestination,
+}
+```
+
+Issue a **stewardship-grant** PPR category distinct from custody/participation PPRs. Private copyright co-ownership MUST NOT be encoded as the standing mechanism.
+
+### 8.3 Improvement submit / accept / transfer
+
+```rust
+pub struct ImprovementSubmission {
+    pub from_group_dna_hash: DnaHash,
+    pub to_ndo_identity_hash: ActionHash,
+    pub signed_contributions: Vec<ActionHash>,
+    pub logging_mode: ContributionLoggingMode, // GroupAgent | Individuals
+}
+
+pub enum ImprovementDecision {
+    Accepted { transfer_event: ActionHash },
+    Rejected { reason: Option<String> },
+}
+```
+
+On `Accepted`, signed contributions transfer into the NDO graph with provenance (`REQ-OVN-L-05`).
+
+### 8.4 BenefitReceipt and BRA template
+
+```rust
+pub struct BenefitReceipt {
+    pub recipient: BenefitRecipient, // Group context or NDO identity
+    pub amount: f64,
+    pub currency: String,
+    pub received_at: Timestamp,
+    pub source_event: Option<ActionHash>,
+}
+
+pub struct ProtocolBraClause {
+    pub protocol_ndo_identity_hash: ActionHash,
+    pub trickle_bps: u32, // 0.0001% = 0.001 bps → store as rational; recommend milli-bps or fixed 1e-6 scale
+    pub immutable: bool,  // always true for protocol clause
+}
+```
+
+Every NDO `Agreement` MUST include `ProtocolBraClause` (`REQ-OVN-PROTO-04`). Group BRA fires first-layer hops on Group `BenefitReceipt`; NDO BRA fires on NDO receipt (`REQ-OVN-L-09`, revised `REQ-GROUP-17`).
+
+**LicensePayment ≠ Contribution** (`REQ-OVN-PROTO-06`).
+
+### 8.5 Protocol NDO bootstrap, HardLink, Group anchor
+
+- Bootstrap Nondominium NDO at network live (`REQ-OVN-PROTO-01`).
+- Anchor in every Group (`REQ-NDO-EXT-17` / `REQ-OVN-PROTO-02`).
+- On NDO create: immutable HardLink to protocol NDO (`REQ-NDO-EXT-18` / `REQ-OVN-PROTO-03`).
+
+### 8.6 Evidence export
+
+```rust
+pub struct OvnEvidencePackage {
+    pub signed_contributions: Vec<ActionHash>,
+    pub transfers: Vec<ActionHash>,
+    pub stewardship_grants: Vec<ActionHash>,
+    pub legal_steward: LegalStewardRole,
+    pub license_binding: OvnLicenseBinding,
+    pub settlement_destinations: Vec<SettlementDestination>,
+}
+```
+
+Counsel-ready; enforceability UNVERIFIED (`REQ-OVN-LEGAL-01`).
+
+### 8.7 Canonical asset store (spec sketch)
+
+Layer 1 `DigitalAsset` / CapabilitySlot package pointer(s) for software-module NDOs (`REQ-OVN-ASSET-01/02`). Single repo acceptable. Version DAG deferred (`REQ-OVN-ASSET-03`, `ndo-versioning.md`).
+
+### 8.8 Coordinator APIs (design targets — not yet in code)
+
+| Function | Purpose |
+|----------|---------|
+| `bind_ovn_software_license` | Attach `OvnLicenseBinding` to NDO |
+| `submit_improvement` / `decide_improvement` | Group→NDO accept/reject + transfer |
+| `sign_commons_stewardship_grant` | Grant + stewardship-grant PPR |
+| `designate_legal_steward` | Steward role record |
+| `record_benefit_receipt` | Trigger BRA / protocol trickle |
+| `ensure_protocol_bra_clause` | Template enforcement on Agreement |
+| `export_ovn_evidence_package` | REQ-OVN-L-12 |
+| `create_ndo` (extended) | HardLink to protocol NDO + BRA template |
+| `create_group` / `ensure_membership` (extended) | Anchor protocol NDO |
+
+---

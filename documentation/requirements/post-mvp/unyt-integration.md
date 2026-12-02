@@ -623,6 +623,15 @@ Implement in the NDO governance zome:
 - **REQ-UNYT-GOV-03**: The credit limit graduation gradient (base credit, bonus parameters, reliability multiplier) shall be community-configurable via Alliance Global Configuration parameters. Hard-coded credit tiers in the generic NDO code are not permitted.
 - **REQ-UNYT-GOV-04**: An NDO resource that has no endorsed `EconomicAgreement` governance rule shall be fully accessible according to its non-economic governance rules alone. Unyt integration shall be invisible and non-blocking for resources that have not opted into it.
 
+### 11.5 OVN License BRA template and BenefitReceipt (cross-ref)
+
+Normative OVN License / protocol overlay: [`ovn-license-integration.md`](ovn-license-integration.md). Specs: `specifications.md` §8. Checklist: `implementation_plan.md` §12.8.
+
+- **REQ-UNYT-OVN-01**: Smart Agreement templates used for NDO BRAs SHALL include an **immutable** protocol clause allocating **0.0001%** of currency-based `BenefitReceipt` inflows to the bootstrap Nondominium protocol NDO (`REQ-OVN-PROTO-04`). Creators MAY customize other clauses; they MUST NOT remove this clause. When Unyt is not active, Custodian fiat mandates SHALL enforce the same split.
+- **REQ-UNYT-OVN-02**: On `BenefitReceipt` for a Group or NDO wallet, Unyt (or Custodian mandate) SHALL execute dual-level BRA hops: Group first-layer dependency payouts then remainder; NDO contributor / fund / cascade splits (`REQ-OVN-L-09`, `REQ-OVN-PROTO-05`, revised `REQ-GROUP-17`).
+- **REQ-UNYT-OVN-03**: External license payments landing in the protocol NDO wallet SHALL be treated as **LicensePayment**, not Contribution (`REQ-OVN-PROTO-06/07`).
+- **REQ-UNYT-OVN-04**: Zero-fee gift/lend/share with no currency inflow MUST NOT trigger protocol trickle or dependency monetary hops.
+
 ---
 
-*This document is post-MVP. It describes the integration of Unyt as the economic settlement layer for the generic NDO primitive. The generic NDO project (implementing `ndo_prima_materia.md` as a standalone hApp) has not yet begun. When it is created, Nondominium (this project) will migrate to it as one instantiation, inheriting the Unyt integration layer described here. The integration path in Section 10 applies to the generic NDO project first, and to Nondominium thereafter.*
+*This document is post-MVP. It describes the integration of Unyt as the economic settlement layer for the generic NDO primitive. The generic NDO project (implementing `ndo_prima_materia.md` as a standalone hApp) has not yet begun. When it is created, Nondominium (this project) will migrate to it as one instantiation, inheriting the Unyt integration layer described here. The integration path in Section 10 applies to the generic NDO project first, and to Nondominium thereafter. OVN License protocol sustainability (immutable 0.0001% trickle, BenefitReceipt) is a Nondominium instantiation constraint on Unyt templates — see §11.5.*

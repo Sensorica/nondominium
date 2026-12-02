@@ -1,6 +1,6 @@
 # Nondominium Project Documentation Index
 
-**Updated**: 2026-08-13
+**Updated**: 2026-12-01
 
 > Annotated guide to the documentation set. For the topic-grouped hub see
 > [README.md](README.md); for a flat table of contents see [SUMMARY.md](SUMMARY.md).
@@ -161,9 +161,10 @@ nondominium implements a **Governance-as-Operator** architecture that separates 
 | Document | Description | Status |
 | --- | --- | --- |
 | **[Lobby DNA Requirements](requirements/lobby-dna.md)** | Multi-network federation: Lobby DNA, Group DNA, NDO extensions, group model by deployment mode, work contexts, sovereignty levels (REQ-LOBBY-*, REQ-GROUP-*, REQ-WC-*, REQ-SOV-*, REQ-FED-*, REQ-NDO-EXT-*) | ✅ Lobby + Group DNAs shipped (#103, #107); NDO-level extensions in progress (#112) |
-| **[Unyt Integration](requirements/post-mvp/unyt-integration.md)** | Economic settlement, Smart Agreements, RAVE proofs, PPR↔RAVE provenance | 🔄 Post-MVP |
+| **[Unyt Integration](requirements/post-mvp/unyt-integration.md)** | Economic settlement, Smart Agreements, RAVE proofs, PPR↔RAVE provenance; OVN BRA template / BenefitReceipt (§11.5) | 🔄 Post-MVP |
+| **[OVN License Integration](requirements/post-mvp/ovn-license-integration.md)** | Software-module OVN License (REQ-OVN-L/N), protocol sustainability overlay (REQ-OVN-PROTO/ASSET), hardware module deferred (REQ-OVN-HW) | 🔄 Post-MVP |
 | **[Flowsta Integration](requirements/post-mvp/flowsta-integration.md)** | Cross-app identity (IsSamePersonEntry, FlowstaIdentity, DID, key recovery) | 🔄 Post-MVP |
-| **[NDO Versioning](requirements/post-mvp/ndo-versioning.md)** | DAG-based version graph, fork/merge/repair relations, contribution propagation | 🔄 Post-MVP |
+| **[NDO Versioning](requirements/post-mvp/ndo-versioning.md)** | DAG-based version graph, fork/merge/repair relations, contribution propagation; deferred relative to REQ-OVN-ASSET single-package | 🔄 Post-MVP |
 | **[Digital Resource Integrity](requirements/post-mvp/digital-resource-integrity.md)** | Cryptographic integrity verification, Merkle tree, composable architecture | 🔄 Post-MVP |
 | **[Many-to-Many Flows](requirements/post-mvp/many-to-many-flows.md)** | Multi-custodian custody, shared ownership, resource pools | 🔄 Post-MVP |
 | **[Resource Transport Flow Protocol](requirements/post-mvp/resource-transport-flow-protocol.md)** | Resource transport specifications | 🔄 Post-MVP |

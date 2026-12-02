@@ -62,6 +62,7 @@ This index is the entry point for phased delivery. **Current implementation base
 |--------|------|
 | [lobby-dna.md](requirements/lobby-dna.md) | Multi-network federation — Lobby / Group / NDO DNA extensions (REQ-LOBBY-*, REQ-GROUP-*, REQ-NDO-EXT-*) |
 | [requirements/agent.md](requirements/agent.md) | Agent ontology — roles, affiliation, `AgentContext` (post-MVP); background for governance participation and process access |
+| [post-mvp/ovn-license-integration.md](requirements/post-mvp/ovn-license-integration.md) | OVN License software module (REQ-OVN-L/N), protocol sustainability overlay (REQ-OVN-PROTO/ASSET), hardware module deferred (REQ-OVN-HW) — see §12.8 |
 
 ### 1.2 Status synchronization convention
 
@@ -932,8 +933,32 @@ Black-box stance: govern observable boundary signals and `SourceRegimeState` tra
 - Seven-regime `PropertyRegime` UI parity ✅ (Source variant still needs `Nondominium` / `CommonPool` when profile on)
 - **Explicit non-dependency:** Project NDO track, resource mutualisation, and MVP UI completion do **not** require Source phases A–E
 
+### 12.8 OVN License + protocol sustainability
+
+Requirements: [ovn-license-integration.md](requirements/post-mvp/ovn-license-integration.md) (REQ-OVN-L/N/PROTO/ASSET; REQ-OVN-HW reserved)  
+PRD summary: [requirements.md §4.7](requirements/requirements.md)  
+Specs: [specifications.md §8](specifications/specifications.md)  
+Lobby hooks: [lobby-dna.md](requirements/lobby-dna.md) REQ-GROUP-17 (revised), REQ-NDO-EXT-17–19  
+Settlement: [unyt-integration.md](requirements/post-mvp/unyt-integration.md)
+
+**Binding model reminder:** software-module OVN License for Digital + Commons/Nondominium **software** NDOs; protocol overlay (0.0001% on currency wallet inflows) for **all** NDOs; physical instances not copyright-licensed under the software module; **hardware-design module deferred**.
+
+- [ ] **Phase A — Spec/data:** `OvnLicenseBinding`; Commons Stewardship Grant Agreement + stewardship-grant PPR category; `LegalStewardRole`; `BenefitReceipt`; NDO settlement destination (`REQ-OVN-L-01/06/07`, `REQ-OVN-PROTO-05/10`, `REQ-OVN-LEGAL-01`)
+- [ ] **Phase B — Protocol NDO:** bootstrap Nondominium NDO at live; anchor in every Group; HardLink-on-NDO-create; BRA smart-agreement template with **immutable 0.0001%** clause (`REQ-OVN-PROTO-01–04`, `REQ-NDO-EXT-17–19`)
+- [ ] **Phase C — Canonical asset store:** single package/repo via DigitalAsset / CapabilitySlot for software-module NDOs (`REQ-OVN-ASSET-01/02`); **versioning DAG = future reminder** (`REQ-OVN-ASSET-03`, [ndo-versioning.md](requirements/post-mvp/ndo-versioning.md))
+- [ ] **Phase D — Settlement:** Unyt automation and/or Custodian fiat mandate on BenefitReceipt; dual-level Group→NDO BRA (`REQ-OVN-L-09`, `REQ-OVN-N-01`, revised `REQ-GROUP-17`); wire `REQ-NDO-EXT-15` cascade with protocol trickle
+- [ ] **Phase E — External use:** registration/attestation portal after Drive software draft freeze (`REQ-OVN-L-10`, `REQ-OVN-N-04`); LicensePayment ≠ Contribution (`REQ-OVN-PROTO-06/07`)
+- [ ] **Phase F — Evidence / forks:** counsel-ready export (`REQ-OVN-L-12`); fork grant inheritance (`REQ-OVN-L-11`)
+- [ ] **Phase G — Capability funding:** fund CapabilitySlot tools from protocol-NDO treasury under protocol-NDO governance (`REQ-OVN-PROTO-08/09`)
+- [ ] **Phase H — Deferred hardware module:** await finalized Drive OVN License **hardware** draft; allocate `REQ-OVN-HW-*`; do **not** invent terms in this pass (`REQ-OVN-HW-00`)
+
+**Dependencies:** Unyt §12.2 (monetary clauses); Governance-as-Operator Request→Evaluate→Apply; Layer 1 DigitalAsset / CapabilitySlot (`REQ-NDO-L1-06`); federation HardLink/Agreement substrate ✅ (#103).
+
+**Non-goals this track:** code implementation in the docs-only sync; LICENSE.md swap before Drive freeze; claiming Canadian courtroom standing without counsel.
+
 ---
 
 ## 13. Open questions / research
 
 - **Coordination economics:** How do the NDO model and the nondominium hApp mitigate coordination costs, communication overhead, and free-rider dynamics? See design rationale in [ndo_prima_materia.md §2](requirements/ndo_prima_materia.md) (complexity economics, pay-as-you-grow layers) and COP/testing notes in §3.
+- **OVN License hardware module:** When the Drive hardware-design license draft freezes, how should hardware-design NDOs bind without conflating them with the software module or Physical instances?
