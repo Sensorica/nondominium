@@ -14,9 +14,11 @@
 This document makes the OVN License operable inside Nondominium by:
 
 1. Binding the **current OVN License software module** to qualifying NDOs (R1–R12 minimum; N1–N12 nice-to-have).
-2. Defining a **protocol sustainability overlay** so economic activity coordinated on the Nondominium hApp sustains the bootstrap **Nondominium NDO** and its first-layer dependencies (benefit-triggered **0.0001%** trickle).
-3. Reserving a seam for a future **OVN License hardware module** (hardware designs) without inventing terms before that Drive draft exists.
-4. Specifying a **canonical Layer 1 information store** for software-module NDOs (single package/repo acceptable now; versioning DAG later).
+2. Defining a **protocol sustainability overlay** so the bootstrap **Nondominium NDO** is a universal first-layer dependency of every other NDO (mandatory HardLink + Layer 1 pool share — no separate fixed-rate trickle).
+3. Specifying a **two-layer reciprocity architecture**: Layer 1 automatic currency pool distribution among first-layer dependencies (`REQ-OVN-POOL-*`); Layer 2 stigmergic commitment machinery for all contribution types (`REQ-OVN-INTENT-*`).
+4. Reserving a seam for a future **OVN License hardware module** (hardware designs) without inventing terms before that Drive draft exists.
+5. Specifying a **canonical Layer 1 information store** for software-module NDOs (single package/repo acceptable now; versioning DAG later).
+6. Enabling **external dependency placeholder NDOs** so network agents can instantiate NDOs for open-source projects outside the network and invite their real developers (`REQ-OVN-PLACEHOLDER-*`).
 
 This is **not** legal advice. Courtroom enforceability remains UNVERIFIED until Canadian counsel review.
 
@@ -44,13 +46,13 @@ Like classical FOSS vs open-hardware licensing, **hardware designs** require a s
 
 ### 2.3 Protocol sustainability overlay (ALL NDOs)
 
-Every NDO of any nature/regime that receives **currency-denominated tangible benefits** into its wallet/settlement rail—because activity was coordinated on the Nondominium hApp—MUST allocate **0.0001%** of that inflow to the bootstrap **Nondominium NDO**.
+The **Nondominium NDO** is a universal first-layer dependency of every other NDO: without the hApp, no NDO can exist. `REQ-OVN-PROTO-03` (mandatory `NdoHardLink` from every NDO to the protocol NDO) declares this structural obligation. Sustainability flows through the same Layer 1 pool mechanism defined in §12 — the Nondominium NDO receives its share from every NDO's upstream pool, ranked and weighted like any other dependency. No separate fixed-rate trickle clause is needed.
 
-- Zero-fee gift / free lend / free share → no wallet inflow → **no** trickle.
-- Rent, sale, external-use fee, cascade receipt, or other currency inflow → trickle fires.
-- Rationale: using the hApp touches the OVN-licensed protocol NDO; sustainability follows **benefit events**, not asset nature.
+- Zero-fee gift / free lend / free share → no wallet inflow → **no** Layer 1 pool fire.
+- Rent, sale, external-use fee, cascade receipt, or other currency inflow → Layer 1 pool fires (`REQ-OVN-POOL-01`), and the protocol NDO is included among recipients by virtue of the HardLink.
+- Rationale: the protocol NDO is treated like any other NDO under the reciprocity architecture; automatic inclusion in every Group and every NDO dependency graph is the sustainability guarantee — not a privileged extraction rate.
 
-Normative REQs: `REQ-OVN-PROTO-*`.
+Normative REQs: `REQ-OVN-PROTO-*`, `REQ-OVN-POOL-*`.
 
 ### 2.4 Hybrid NDOs
 
@@ -154,15 +156,16 @@ Normative REQs: `REQ-OVN-PROTO-*`.
 - **REQ-OVN-PROTO-03: Mandatory HardLink to protocol NDO.** Every newly created NDO MUST create an immutable hard link to the Nondominium protocol NDO (protocol dependency / lineage), in addition to any resource-specific `Component` / `DerivedFrom` / `Supersedes` links.  
   **Falsifier:** an NDO create that succeeds without a protocol HardLink.
 
-- **REQ-OVN-PROTO-04: Mandatory BRA template.** Every NDO MUST have a Layer-2 benefit-redistribution `Agreement` (Unyt Smart Agreement template when Unyt is active) that:
-  1. Requires **0.0001%** of all currency-based benefits entering that NDO (any supported currency) to the Nondominium protocol NDO;
-  2. For software-module covered NDOs, requires peer-governed first-layer dependency outflows per `REQ-OVN-L-09`;
-  3. Is editable by creators/contributors **except** the hard protocol 0.0001% clause, which MUST NOT be removable.  
-  **Falsifier:** an NDO Agreement that omits or strips the 0.0001% clause.
+- **REQ-OVN-PROTO-04: Mandatory BRA template.** Every NDO MUST have a Layer-2 benefit-redistribution `Agreement` (Unyt Smart Agreement template when Unyt is active) whose formula includes:
+  1. First-layer dependency outflows via the Layer 1 pool mechanism (`REQ-OVN-POOL-01`);
+  2. The Nondominium protocol NDO as a recognized first-layer dependency by virtue of `REQ-OVN-PROTO-03`;
+  3. For software-module covered NDOs, peer-governed first-layer dependency outflows per `REQ-OVN-L-09`.
+  The pool rate and shape parameters are Tier B (network-governance) values — they MUST NOT be hard-coded constants that require a code deployment to change. The structural requirement that the protocol NDO remains in the dependency graph MUST NOT be removable.  
+  **Falsifier:** an NDO Agreement that omits the Layer 1 pool mechanism, or that strips the protocol NDO from the dependency graph.
 
-- **REQ-OVN-PROTO-05: BenefitReceipt trigger.** The 0.0001% trickle and license-linked first-layer hops SHALL fire on a typed **BenefitReceipt** (or equivalent settlement event) when currency enters an NDO or Group wallet—not on zero-fee use. Unyt automation or Custodian fiat mandate SHALL listen to this event.
+- **REQ-OVN-PROTO-05: BenefitReceipt trigger.** License-linked first-layer hops via the Layer 1 pool (`REQ-OVN-POOL-01`) SHALL fire on a typed **BenefitReceipt** (or equivalent settlement event) when currency enters an NDO or Group wallet—not on zero-fee use. Unyt automation or Custodian fiat mandate SHALL listen to this event.
 
-- **REQ-OVN-PROTO-06: LicensePayment ≠ Contribution.** External license payments and protocol trickle receipts are **not** contributions and MUST NOT create contribution or governance standing by themselves.
+- **REQ-OVN-PROTO-06: LicensePayment ≠ Contribution.** External license payments and protocol-NDO Layer 1 pool receipts are **not** contributions and MUST NOT create contribution or governance standing by themselves.
 
 - **REQ-OVN-PROTO-07: External payments to protocol NDO.** External users of the hApp / protocol NDO pay into the Nondominium NDO wallet (Unyt) or via a Custodian fiat rail. Destination MUST be the protocol NDO settlement record, not a private agent.
 
@@ -225,13 +228,16 @@ Detailed checklist: `documentation/implementation_plan.md` §12.8.
 | Phase | Deliverable |
 |-------|-------------|
 | A — Spec/data | License binding fields; stewardship grant Agreement + PPR category; legal steward record; BenefitReceipt; settlement destination |
-| B — Protocol NDO | Bootstrap NDO; Group anchor; HardLink-on-create; BRA template with immutable 0.0001% |
+| B — Protocol NDO | Bootstrap NDO; Group anchor; HardLink-on-create; BRA template with Layer 1 pool + non-removable protocol NDO dependency |
 | C — Asset store | Single canonical package / DigitalAsset; versioning reminder |
 | D — Settlement | Unyt automation + Custodian fiat mandate; dual-level Group→NDO BRA |
 | E — External use | Registration/attestation portal after Drive software draft freeze |
 | F — Evidence / forks | Export package; fork grant inheritance |
 | G — Capability funding | Protocol-NDO funding for CapabilitySlot tools |
 | H — Hardware module | Await Drive draft; allocate `REQ-OVN-HW-*` |
+| I — Layer 1 distribution | Pool allocation before redistribution; Tier B rate/shape parameters in governance layer; Unyt Smart Agreement template for pool formula; Nondominium NDO auto-included in every dep graph |
+| J — Layer 2 commitment machinery | Intent entry type on Layer 0 hash; Commitment→EconomicEvent→Claim cycle for all contribution types; breach PPR logic; Layer 1/Layer 2 independence enforced |
+| K — External placeholder NDOs | Placeholder `LifecycleStage: Ideation` + `is_placeholder` flag; enforced creator ≠ contributor; invitation token generation seam |
 
 ---
 
@@ -247,7 +253,280 @@ Detailed checklist: `documentation/implementation_plan.md` §12.8.
 | Versioning DAG | `ndo-versioning.md` |
 | PRD index | `requirements.md` |
 | Specs | `specifications/specifications.md` |
+| Layer 1 pool / Layer 2 intents | This document §§12–13 |
+| How the two layers interact | This document §14 |
+| Experimental parameters | This document §15 |
+| External placeholder NDOs | This document §16 |
 
 ---
 
-*Living document. When the Drive Common Framework / Software Module freezes, update license identity/version strings here and coordinate LICENSE.md replacement. When the hardware module drafts, expand §8.*
+## 12. Layer 1 — Automatic currency distribution (`REQ-OVN-POOL-*`)
+
+When currency enters an NDO's wallet (from Group redistribution, external-use fees, cascade receipt, or any other source), before any contributor redistribution and before any NDO fund retention, an **upstream pool** is set aside and immediately distributed to first-layer dependency NDO wallets.
+
+The pool size is X% of gross inflows. The pool is split among all first-layer dependency NDOs according to a **ranked shape function** chosen from the network's canonical menu. The Nondominium protocol NDO is always present in the dependency graph (via `REQ-OVN-PROTO-03`) and receives its share like any other dependency.
+
+This is the structural backbone of economic reciprocity: automatic, non-negotiable, and independent of Layer 2 voluntary commitments.
+
+### 12.1 Three-tier governance of the formula
+
+| Tier | What it governs | Who can change it |
+|------|-----------------|-------------------|
+| A — Universal invariants | Pool exists; fires before redistribution; Nondominium NDO in every dependency graph | Nobody — protocol-level constraint |
+| B — Network defaults | Pool rate X%; canonical shape menu; default shape | Network-level commons governance (slow, deliberate) |
+| C — NDO-local context | Which shape this NDO uses; how it ranks its deps; bounded multiplier floor from upstream NDO | NDO governance |
+
+### 12.2 Shape function menu (CDD starting point)
+
+An NDO's governance ranks its first-layer dependencies 1 (most important) through N. The allocation follows a shape function applied to that ranking. All weights sum to 100% of the pool.
+
+| Shape name | Parameter (`weight(n) ∝ 1/n^s`) | 5-dep example | Appropriate when |
+|------------|--------------------------------|---------------|------------------|
+| Cooperative | s = 0.5 | 26%, 22%, 20%, 18%, 15% | Tightly integrated system; no clear hierarchy |
+| Natural (default) | s = 1.0 (Zipf) | 44%, 22%, 15%, 11%, 9% | Most NDOs; reflects real dependency structures |
+| Keystone | s = 2.0 | 76%, 19%, 8%, 5%, 3% | One foundational dep; others peripheral |
+
+Shape menu and s-values are Tier B experiments (see §15 PARAM-02, PARAM-03). Shapes can be added or adjusted by network governance without touching any NDO's Layer 0.
+
+Ranking of dependencies is NDO A's governance decision (Tier C). If an upstream NDO B pushes back on its ranking, that is solved in the social space (and optionally reinforced via Layer 2 commitments) — there is no protocol-level ranking veto.
+
+### 12.3 Requirements
+
+- **REQ-OVN-POOL-01: Pool before redistribution.** An upstream pool MUST be allocated from gross wallet inflows before any contributor redistribution and before any NDO fund retention. The pool fires only when currency income exists; there is no debt accrual ledger for zero-income periods.  
+  **Falsifier:** contributor redistribution or NDO fund retention that precedes the upstream pool allocation on a currency inflow event.
+
+- **REQ-OVN-POOL-02: Pool rate is Tier B.** The pool rate X% MUST be a Tier B (network governance) parameter; it MUST NOT be a compile-time constant. Default hypothesis: see §15 PARAM-01.  
+  **Falsifier:** changing the pool rate requires a code deployment.
+
+- **REQ-OVN-POOL-03: Canonical shape menu.** The distribution formula MUST use a shape function from the canonical Tier B menu. The network MUST support at minimum three shapes: Cooperative (s=0.5), Natural/Zipf (s=1.0, default), Keystone (s=2.0). The shape menu is extensible by network governance.  
+  **Falsifier:** an NDO whose distribution formula cannot select among the three canonical shapes, or a network that cannot add a shape without a code deployment.
+
+- **REQ-OVN-POOL-04: Replaceable formula carrier.** The formula MUST be encoded in a replaceable Unyt Smart Agreement (or equivalent when Unyt is not yet active), not in zome integrity validation. Governance MUST be able to upgrade the formula without touching Layer 0 or the dependency HardLink.  
+  **Falsifier:** a formula change that requires modifying `NondominiumIdentity` or `NdoHardLink` entry types.
+
+- **REQ-OVN-POOL-05: Protocol NDO in every pool.** The Nondominium protocol NDO MUST be included in every NDO's upstream dependency pool by virtue of `REQ-OVN-PROTO-03`, ranked and weighted like any other dependency under NDO governance. Its specific ranking is a Tier C decision for each NDO.  
+  **Falsifier:** an NDO create that succeeds without the protocol NDO in the dependency graph, or a pool distribution that excludes the protocol NDO when it is HardLinked.
+
+- **REQ-OVN-POOL-06: Upstream weight floor (advisory).** Upstream NDOs SHOULD be able to declare a minimum weight floor (bounded, cannot exceed full pool share) as a Tier C override signal to downstream NDOs. Downstream NDOs are not obligated to honor the floor; breach is a social and Layer 2 matter, not a protocol block.  
+  **Falsifier:** a protocol-level rejection of a Layer 1 pool distribution solely because an upstream weight floor was not met.
+
+---
+
+## 13. Layer 2 — Stigmergic commitment machinery (`REQ-OVN-INTENT-*`)
+
+Layer 1 creates the minimum currency floor. Layer 2 is the relationship layer: upstream NDOs post `Intent` entries on their Layer 0 identity hash signaling needs. These are public DHT signals — visible to any actor in the ecosystem. Downstream NDOs (and any other actor) that care about a dependency can respond by committing to fulfill the need through the standard ValueFlows cycle. No bilateral negotiation is required; no central coordinator exists. The DHT environment carries the signals; actors respond or do not.
+
+### 13.1 Contribution type equality
+
+Currency (above the Layer 1 floor), development work, documentation, testing, integration support, mentoring, and any other contribution type are **equal** at this layer. All are expressed as `Intent` entries and all are fulfilled through the same `Commitment → EconomicEvent → Claim + PPR` machinery. This is where the OVN uniformity argument is satisfied — currency is one contribution type among many, not a separate privileged path.
+
+### 13.2 Fulfillment cycle
+
+```
+Upstream NDO publishes Intent on its Layer 0 hash
+  (need: type, quantity, optional deadline)
+        ↓
+Any actor browses open Intents from dep NDOs (or the broader ecosystem)
+        ↓
+Downstream NDO governance decides to respond → creates Commitment entry
+  (names: what will be provided, by when, quantity/type)
+        ↓
+Fulfillment: EconomicEvent + Claim + bilateral PPR
+        ↓
+Positive PPR → reputation strengthens the economic relationship
+Unfulfilled commitment past due → low-performance PPR → reputation impact + visible breach record
+```
+
+### 13.3 Requirements
+
+- **REQ-OVN-INTENT-01: Intent publication.** Any NDO with governance authority MAY publish `Intent` entries on its Layer 0 `NondominiumIdentity` hash. `Intent` is a standard ValueFlows intent entry. Which contributors may publish Intents on behalf of the NDO is a Tier C governance option of that NDO (see §15 PARAM-05).  
+  **Falsifier:** no queryable Intent entries attachable to an NDO Layer 0 hash.
+
+- **REQ-OVN-INTENT-02: Intent payload.** `Intent` entries MUST carry: contribution type (currency / work / documentation / testing / other), quantity or description of need, optional deadline, and a reference to the publishing NDO's Layer 0 hash.  
+  **Falsifier:** an Intent that lacks contribution type or NDO Layer 0 reference.
+
+- **REQ-OVN-INTENT-03: Open fulfillment.** Any actor in the ecosystem (not only direct first-layer downstream NDOs) MAY fulfill an Intent by creating a `Commitment` entry referencing the Intent. Layer 2 is not restricted to the dependency graph.  
+  **Falsifier:** a protocol rule that rejects a Commitment solely because the committing agent is not a first-layer HardLink dependent.
+
+- **REQ-OVN-INTENT-04: ValueFlows fulfillment cycle.** Fulfillment MUST use the standard ValueFlows cycle (`Commitment → EconomicEvent → Claim`) plus a bilateral PPR in the `RuleCompliance` category or a new `CollaborativeCommitment` category. Currency fulfillment above the Layer 1 floor counts as Layer 2 activity; it does not substitute for Layer 1 flows.  
+  **Falsifier:** a Layer 2 currency transfer that credits against or reduces the Layer 1 pool obligation.
+
+- **REQ-OVN-INTENT-05: Commitment breach.** Unfulfilled commitments past due date MUST generate a low-performance-metric PPR creating a visible breach record on the DHT. Repeated breach accumulates reputation impact. Grace period before breach is an open experimental parameter (§15 PARAM-04).  
+  **Falsifier:** an overdue Commitment with no corresponding low-performance or breach record after the grace window.
+
+- **REQ-OVN-INTENT-06: Structural independence from Layer 1.** Layer 1 and Layer 2 MUST remain structurally independent. In-kind Layer 2 fulfillment MUST NOT substitute for or credit against the Layer 1 currency pool. The two layers address different obligations.  
+  **Falsifier:** a settlement path that reduces Layer 1 pool outflow because a Layer 2 Commitment was fulfilled in-kind.
+
+---
+
+## 14. How the two layers interact
+
+```
+Group generates income
+  → Upstream pool (X% of gross inflows) set aside before anything else (Layer 1)
+      → Distributed to first-layer dep NDO wallets by ranked shape function
+      → Nondominium protocol NDO is always among those deps
+        (HardLink via REQ-OVN-PROTO-03; ranked/weighted like any other NDO)
+  → Remainder under Group / NDO governance
+      (Group BRA to contributors, NDO fund, further cascade, etc.)
+
+Each dependency NDO receives its Layer 1 share
+  → NDO BRA applies: contributors, NDO fund, further cascade to its own deps
+  → NDO governance publishes/maintains Intent entries (needs) on its Layer 0 hash
+
+NDO A's governance browses dep Intents
+  → Decides whether to commit (voluntary, stigmergic)
+  → Creates Commitment → fulfills → generates PPR (Layer 2)
+```
+
+**Economic logic complete:**
+
+- Layer 1 sustains upstream NDOs as a baseline financial floor — automatic, structural, non-negotiable. The Nondominium protocol NDO participates as a universal first-layer dependency under the same rules; it has no privileged fixed trickle.
+- Layer 2 builds the actual collaborative relationship — voluntary, expressive, all contribution types equal.
+- An NDO A that only flows Layer 1 is a compliant free-rider (minimum threshold, no deeper relationship).
+- An NDO A that also commits in Layer 2 is actively investing in its dependency's health.
+- Upstream NDO B's contributors, receiving both currency flows and fulfillment of their needs, have strong economic incentive to maintain the relationship and respond when A needs help in return.
+- This is the loyalty mechanism: **economic incentives aligned with collaborative behavior**.
+
+Zero-income periods produce no Layer 1 fire and no accrued debt. Layer 2 Commitments remain independently enforceable via reputation regardless of Layer 1 activity.
+
+---
+
+## 15. Open experimental parameters
+
+These parameters are **hypotheses, not settled facts**. The module structure — pool cap → shape function → Unyt Smart Agreement — is the durable investment (Complexity Driven Development principle). Parameter values are inputs that the network discovers through governance and experience.
+
+Each entry below is formatted for **verbatim reproduction** as a Rust `// EXPERIMENTAL PARAMETER` comment block or a UI tooltip. Any code that instantiates a default value MUST include the annotation `// HYPOTHESIS — GOVERNED BY Tier B` (or Tier C as noted) to prevent silent stabilization in code review.
+
+---
+
+### PARAM-01: `upstream_pool_rate`
+
+```
+// EXPERIMENTAL PARAMETER — PARAM-01: upstream_pool_rate
+// Description: Fraction of gross NDO wallet inflows allocated to the upstream
+//   dependency pool before contributor redistribution (REQ-OVN-POOL-01/02).
+// Rationale: Too low fails reciprocity purpose; too high crushes downstream NDOs.
+//   Needs empirical observation across first cohort of active NDOs.
+// Status: hypothesis
+// Hypothesis range: 0.01–0.03 (1–3%) for first cohort
+// Governance tier: B (network-level commons governance)
+// Falsifier: cannot be changed without a code deployment
+// HYPOTHESIS — GOVERNED BY Tier B
+```
+
+---
+
+### PARAM-02: `distribution_shape_default`
+
+```
+// EXPERIMENTAL PARAMETER — PARAM-02: distribution_shape_default
+// Description: Default shape function from the canonical Tier B menu applied
+//   when an NDO has not selected a shape (REQ-OVN-POOL-03).
+// Rationale: Zipf (s=1.0) is the well-grounded starting point for dependency
+//   structures in open networks; the ecosystem may reveal that most NDOs
+//   gravitate to Cooperative or Keystone.
+// Status: hypothesis
+// Hypothesis: Natural / Zipf (s = 1.0)
+// Governance tier: B
+// Falsifier: network cannot select a different default shape via governance
+// HYPOTHESIS — GOVERNED BY Tier B
+```
+
+---
+
+### PARAM-03: `shape_parameter_s_values`
+
+```
+// EXPERIMENTAL PARAMETER — PARAM-03: shape_parameter_s_values
+// Description: The s exponents for the three canonical shapes in weight(n) ∝ 1/n^s
+//   (REQ-OVN-POOL-03). Cooperative / Natural / Keystone.
+// Rationale: Starting values produce distinct hierarchy profiles; network
+//   governance may tune or extend the menu without touching Layer 0.
+// Status: hypothesis
+// Hypothesis: Cooperative s=0.5; Natural s=1.0; Keystone s=2.0
+// Governance tier: B
+// Falsifier: shapes cannot be extended or retuned via governance
+// HYPOTHESIS — GOVERNED BY Tier B
+```
+
+---
+
+### PARAM-04: `intent_commitment_grace_period`
+
+```
+// EXPERIMENTAL PARAMETER — PARAM-04: intent_commitment_grace_period
+// Description: Days after Commitment.due_date before an unfulfilled Layer 2
+//   Commitment triggers a breach / low-performance PPR (REQ-OVN-INTENT-05).
+// Rationale: Zero grace may chill voluntary commitments; excessive grace
+//   weakens accountability. Per-NDO override may be appropriate.
+// Status: open — no value set
+// Hypothesis range: unset; propose after first Layer 2 pilots
+// Governance tier: C (per-NDO option; network may set a default)
+// Falsifier: no grace period implemented when Layer 2 breach logic ships
+// HYPOTHESIS — GOVERNED BY Tier C
+```
+
+---
+
+### PARAM-05: `intent_governance_quorum`
+
+```
+// EXPERIMENTAL PARAMETER — PARAM-05: intent_governance_quorum
+// Description: Who is authorized to publish Intent entries on behalf of an
+//   upstream NDO (REQ-OVN-INTENT-01).
+// Rationale: Full quorum reduces spam but slows need-signaling; any-contributor
+//   is permissive and matches stigmergic openness. Gaming risk varies by NDO.
+// Status: open
+// Hypothesis / default: any active contributor of the NDO
+// Governance tier: C (each NDO may restrict)
+// Falsifier: Intent publication authority is hard-coded with no NDO override
+// HYPOTHESIS — GOVERNED BY Tier C
+```
+
+---
+
+### PARAM-06: `placeholder_unclaimed_flow_behavior`
+
+```
+// EXPERIMENTAL PARAMETER — PARAM-06: placeholder_unclaimed_flow_behavior
+// Description: What happens to Layer 1 pool flows sent to an external
+//   placeholder NDO that has no claimed contributors yet
+//   (REQ-OVN-PLACEHOLDER-04).
+// Rationale: Escrow preserves incentive for real maintainers to claim;
+//   return-to-sender avoids stranded funds; protocol-fund routing sustains
+//   the commons but may weaken the claim incentive.
+// Status: open — decision deferred
+// Options: escrow_on_layer0 | return_to_sender | route_to_protocol_ndo_fund
+// Governance tier: B (network default); may allow Tier C override later
+// Falsifier: behavior is hard-coded with no network governance path
+// HYPOTHESIS — GOVERNED BY Tier B
+```
+
+---
+
+## 16. External dependency placeholder NDOs (`REQ-OVN-PLACEHOLDER-*`)
+
+Any agent in a Group may create a `NondominiumIdentity` for an **external** open-source project that the Group depends on. This **placeholder NDO** serves as an economic anchor: Layer 1 flows can begin accruing to it, and the real maintainers of the project can be invited to claim contributor status and receive those flows.
+
+Growth strategy: Nondominium itself does this for Holochain, ValueFlows, and hREA — creating NDOs and inviting their maintainers, who gain economic incentive to join the ecosystem and maintain compatibility. Network agents operating in Groups can use any existing open-source technology as a dependency, instantiate a placeholder NDO (as creator/instantiator, not as contributor), and communicate with the project's initiators to join Nondominium and claim the NDO.
+
+**Key design constraint:** The instantiator (the agent who creates the placeholder) is **not** a contributor to that project. The `NondominiumIdentity.initiator` field records their key; the contributor list is initially empty. This distinction is enforced by protocol, not social convention. NDO A (the citing/using NDO) has an economic incentive to reward the *real* developers — only they can deliver Layer 2 fulfillment and loyalty. Invitation acceptance mechanics (cryptographic challenge, proof of commit access, or equivalent) are deferred; the seam MUST be present at creation.
+
+### 16.1 Requirements
+
+- **REQ-OVN-PLACEHOLDER-01: Placeholder creation.** Any agent MAY create a `NondominiumIdentity` entry as a placeholder for an external project. The `LifecycleStage` MUST start at `Ideation`. A `is_placeholder: true` field (or equivalent metadata on Layer 0) MUST distinguish placeholder NDOs from in-network NDOs.  
+  **Falsifier:** no way to mark an NDO as an external placeholder at creation, or a placeholder that starts at a stage other than `Ideation`.
+
+- **REQ-OVN-PLACEHOLDER-02: Creator ≠ contributor.** The instantiator MUST NOT be listed as a contributor to the placeholder NDO. The contributor list MUST be empty at creation. The NDO governance zome MUST enforce this: the create action records `initiator` only; `Contribution` entries pointing at the placeholder require a separate acceptance by actual project developers once they join.  
+  **Falsifier:** creating a placeholder automatically adds the instantiator as a contributor, or a Contribution can be logged against a placeholder without developer claim/acceptance.
+
+- **REQ-OVN-PLACEHOLDER-03: Invitation seam.** The system MUST support generation of a verifiable invitation token that the instantiator can send to the real project developers. Invitation acceptance mechanics (cryptographic challenge, proof of commit access, or equivalent) are deferred — the seam for this mechanism MUST be present at placeholder NDO creation.  
+  **Falsifier:** placeholder creation with no invitation-token or invitation-seam field/API.
+
+- **REQ-OVN-PLACEHOLDER-04: Unclaimed flow configurability.** Unclaimed wallet flow behavior (what happens to Layer 1 flows accruing to a placeholder with no contributors) is an open experimental parameter (§15 PARAM-06); it MUST be configurable by network governance, not hard-coded.  
+  **Falsifier:** unclaimed Layer 1 flows to a placeholder have a single hard-coded destination with no governance path to change it.
+
+---
+
+*Living document. When the Drive Common Framework / Software Module freezes, update license identity/version strings here and coordinate LICENSE.md replacement. When the hardware module drafts, expand §8. Experimental parameters in §14 are hypotheses — do not harden them as compile-time constants without network governance.*
