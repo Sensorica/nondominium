@@ -775,7 +775,7 @@ Add `EconomicAgreement` to the `GovernanceRuleType` enum and define the `Economi
 
 The governance zome's `evaluate_transition_request` function is extended to: (a) check for `EconomicAgreement` governance rules when processing relevant `VfAction` events; (b) require a `rave_hash` in transition requests when such a rule exists; (c) validate the RAVE via cross-DNA call to the Unyt cell; (d) link the RAVE hash into the generated PPR via `settlement_rave_hash`. This phase delivers: full enforcement, automatic settlement, and the complete PPR↔RAVE provenance chain. The NDO becomes a fully self-pricing economic actor.
 
-**OVN License / protocol sustainability (instantiation constraint):** Nondominium BRA Smart Agreement templates MUST carry the immutable **0.0001%** protocol trickle to the bootstrap Nondominium NDO and fire on `BenefitReceipt` events (`REQ-OVN-PROTO-04/05`, `REQ-UNYT-OVN-*`). Software-module OVN License binding, stewardship grants, and dual-level BRA are specified in [`ovn-license-integration.md`](post-mvp/ovn-license-integration.md). CapabilitySlot tools attached to the protocol NDO SHOULD be fundable from that NDO’s treasury under its governance (`REQ-OVN-PROTO-09`). Hardware-design license module remains deferred (`REQ-OVN-HW-*`).
+**OVN License / protocol sustainability (instantiation constraint):** Nondominium BRA Smart Agreement templates MUST include the bootstrap Nondominium NDO as a non-removable first-layer dependency in the Layer 1 pool and fire that pool on `BenefitReceipt` events (`REQ-OVN-PROTO-04/05`, `REQ-OVN-POOL-*`, `REQ-UNYT-OVN-*`). There is no privileged fixed trickle. Software-module OVN License binding, stewardship grants, and dual-level BRA are specified in [`ovn-license-integration.md`](post-mvp/ovn-license-integration.md). CapabilitySlot tools attached to the protocol NDO SHOULD be fundable from that NDO’s treasury under its governance (`REQ-OVN-PROTO-09`). Hardware-design license module remains deferred (`REQ-OVN-HW-*`).
 
 ### 6.7 Identity and Authentication Slots — Flowsta Integration
 
@@ -1622,7 +1622,7 @@ Source-NDO introduces `Source` as a third ontological primitive — neither Agen
 
 **Software module (now):** Digital + Commons/Nondominium software NDOs bind OVN License software-module terms (R1–R12 → `REQ-OVN-L-*`). Stewardship grants, legal steward, dual-level BRA, external-use class, fork inheritance, evidence export.
 
-**Protocol overlay (all NDOs):** bootstrap Nondominium NDO; HardLink from every NDO; immutable **0.0001%** currency-inflow trickle; BenefitReceipt trigger; protocol treasury via NDO governance; CapabilitySlot funding (`REQ-OVN-PROTO-*`).
+**Protocol overlay (all NDOs):** bootstrap Nondominium NDO; HardLink from every NDO; Layer 1 pool share ranked like any other dependency (no fixed trickle); BenefitReceipt trigger; protocol treasury via NDO governance; CapabilitySlot funding (`REQ-OVN-PROTO-*`, `REQ-OVN-POOL-*`).
 
 **Canonical package:** Layer 1 DigitalAsset store (`REQ-OVN-ASSET-*`); single repo now; versioning DAG later (§11.2).
 

@@ -440,7 +440,8 @@ Entry type name: `Agreement` (aligned with VF vocabulary `vf:Agreement`); referr
 - **REQ-NDO-EXT-15**: When a `NdoHardLink` of type `Component` is created, the originating
   NDO's smart agreement should be updated to include a cascade benefit rule to the component
   NDO, implementing the OVN license benefit cascade. (Automated post-MVP via Unyt; manual
-  in MVP.) Complements protocol trickle `REQ-OVN-PROTO-04` (0.0001% to Nondominium NDO)
+  in MVP.) Complements the Layer 1 pool `REQ-OVN-PROTO-04` / `REQ-OVN-POOL-*`
+  (protocol NDO is a non-removable first-layer dependency, not a fixed trickle)
   and dual-level BRA `REQ-OVN-L-09`.
   **Status:** ❌ Not automated — manual process only; Unyt integration post-MVP.
 - **REQ-NDO-EXT-16**: `BeneficiaryRef` supports both `Agent(AgentPubKey)` and
@@ -458,10 +459,10 @@ Normative detail: [ovn-license-integration.md](post-mvp/ovn-license-integration.
 - **REQ-NDO-EXT-18**: On every NDO create, the system SHALL create an immutable `NdoHardLink`
   to the Nondominium protocol NDO (`REQ-OVN-PROTO-03`), in addition to any resource-specific
   links. **Status:** ❌ Not implemented.
-- **REQ-NDO-EXT-19**: Every NDO `Agreement` SHALL include the immutable protocol BRA clause
-  (0.0001% of currency inflows to the protocol NDO) from the standard smart-agreement
-  template (`REQ-OVN-PROTO-04`). Creators MAY customize other clauses; they MUST NOT remove
-  the protocol clause. **Status:** ❌ Not implemented.
+- **REQ-NDO-EXT-19**: Every NDO `Agreement` SHALL include the protocol NDO as a non-removable
+  first-layer dependency inside the Layer 1 pool template (`REQ-OVN-PROTO-04`, `REQ-OVN-POOL-*`).
+  Its share is the governed pool rate, not a privileged fixed trickle. Creators MAY customize
+  other clauses; they MUST NOT remove the protocol dependency. **Status:** ❌ Not implemented.
 
 ---
 
@@ -521,8 +522,8 @@ It governs:
   remainder under Group rules) — revised `REQ-GROUP-17` / `REQ-OVN-L-09`
 
 Group governance does **not** govern NDO artifact acceptance, stewardship grants, NDO-level
-smart-agreement templates (including the immutable protocol 0.0001% clause), or NDO BRA on
-NDO-received shares — those remain NDO governance (`REQ-GROUP-18`).
+smart-agreement templates (including the non-removable protocol-NDO dependency in the Layer 1
+pool), or NDO BRA on NDO-received shares — those remain NDO governance (`REQ-GROUP-18`).
 
 ### 8.3 Lobby (no governance)
 

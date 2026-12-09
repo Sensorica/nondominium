@@ -941,14 +941,14 @@ Specs: [specifications.md §8](specifications/specifications.md)
 Lobby hooks: [lobby-dna.md](requirements/lobby-dna.md) REQ-GROUP-17 (revised), REQ-NDO-EXT-17–19  
 Settlement: [unyt-integration.md](requirements/post-mvp/unyt-integration.md)
 
-**Binding model reminder:** software-module OVN License for Digital + Commons/Nondominium **software** NDOs; protocol overlay (0.0001% on currency wallet inflows) for **all** NDOs; physical instances not copyright-licensed under the software module; **hardware-design module deferred**.
+**Binding model reminder:** software-module OVN License for Digital + Commons/Nondominium **software** NDOs (SPDX `LicenseRef-OVN-0.1`); protocol overlay = mandatory HardLink to the bootstrap Nondominium NDO plus a Layer 1 pool share ranked like any other dependency — **not** a fixed 0.0001% trickle — for **all** NDOs; physical instances not copyright-licensed under the software module; **hardware-design module deferred**.
 
-- [ ] **Phase A — Spec/data:** `OvnLicenseBinding`; Commons Stewardship Grant Agreement + stewardship-grant PPR category; `LegalStewardRole`; `BenefitReceipt`; NDO settlement destination (`REQ-OVN-L-01/06/07`, `REQ-OVN-PROTO-05/10`, `REQ-OVN-LEGAL-01`)
-- [ ] **Phase B — Protocol NDO:** bootstrap Nondominium NDO at live; anchor in every Group; HardLink-on-NDO-create; BRA smart-agreement template with **immutable 0.0001%** clause (`REQ-OVN-PROTO-01–04`, `REQ-NDO-EXT-17–19`)
+- [ ] **Phase A — Spec/data:** `OvnLicenseBinding` including `spdx_id`; Commons Stewardship Grant Agreement + stewardship-grant PPR category; `LegalStewardRole`; `BenefitReceipt`; NDO settlement destination (`REQ-OVN-L-01/06/07`, `REQ-OVN-PROTO-05/10`, `REQ-OVN-LEGAL-01`)
+- [ ] **Phase B — Protocol NDO:** bootstrap Nondominium NDO at live; anchor in every Group; HardLink-on-NDO-create; BRA template with a non-removable protocol-NDO dependency inside the Layer 1 pool (`REQ-OVN-PROTO-01–04`, `REQ-OVN-POOL-*`, `REQ-NDO-EXT-17–19`)
 - [ ] **Phase C — Canonical asset store:** single package/repo via DigitalAsset / CapabilitySlot for software-module NDOs (`REQ-OVN-ASSET-01/02`); **versioning DAG = future reminder** (`REQ-OVN-ASSET-03`, [ndo-versioning.md](requirements/post-mvp/ndo-versioning.md))
-- [ ] **Phase D — Settlement:** Unyt automation and/or Custodian fiat mandate on BenefitReceipt; dual-level Group→NDO BRA (`REQ-OVN-L-09`, `REQ-OVN-N-01`, revised `REQ-GROUP-17`); wire `REQ-NDO-EXT-15` cascade with protocol trickle
-- [ ] **Phase E — External use:** registration/attestation portal after Drive software draft freeze (`REQ-OVN-L-10`, `REQ-OVN-N-04`); LicensePayment ≠ Contribution (`REQ-OVN-PROTO-06/07`)
-- [ ] **Phase F — Evidence / forks:** counsel-ready export (`REQ-OVN-L-12`); fork grant inheritance (`REQ-OVN-L-11`)
+- [ ] **Phase D — Settlement:** Unyt automation and/or Custodian fiat mandate on BenefitReceipt; dual-level Group→NDO BRA (`REQ-OVN-L-09`, `REQ-OVN-N-01`, revised `REQ-GROUP-17`); wire `REQ-NDO-EXT-15` cascade with the Layer 1 pool
+- [ ] **Phase E — External use:** registration/attestation portal (`REQ-OVN-L-10`, `REQ-OVN-N-04`); sector-blind fees for organizational use outside P2P, including non-transactional internal deployment; carve-outs only for research, education, and personal use by a natural person; de minimis (PARAM-07) and 30-day cure (PARAM-08); LicensePayment ≠ Contribution (`REQ-OVN-PROTO-06/07`)
+- [ ] **Phase F — Evidence / forks:** counsel-ready export sized for the minimum fork kit (`REQ-OVN-L-12`); fork inheritance is copy/retain tooling output (license file, canonical identity, upstream link, generated contribution record), not a hand-built register (`REQ-OVN-L-11`)
 - [ ] **Phase G — Capability funding:** fund CapabilitySlot tools from protocol-NDO treasury under protocol-NDO governance (`REQ-OVN-PROTO-08/09`)
 - [ ] **Phase H — Deferred hardware module:** await finalized Drive OVN License **hardware** draft; allocate `REQ-OVN-HW-*`; do **not** invent terms in this pass (`REQ-OVN-HW-00`)
 

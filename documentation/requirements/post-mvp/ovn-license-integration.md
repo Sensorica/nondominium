@@ -3,9 +3,10 @@
 **Status**: Post-MVP Design / Normative Requirements  
 **Created**: 2026-12-01  
 **Relates to**: `ndo_prima_materia.md`, `lobby-dna.md`, `unyt-integration.md`, `requirements.md`, `governance.md`, `resources.md`  
-**Normative license draft (external)**: [About Licensing (Drive)](https://docs.google.com/document/d/12E9LpzyZGY8WS8PnomUOicMgAhLC9Q2X2yoOmV0zsYs/edit)  
+**Current license text**: writing_papers_ai `posts/OVN-License/OVN-license-0.1.md` (Common Framework + Software Module; SPDX `LicenseRef-OVN-0.1`)  
+**Historical / counsel source**: [About Licensing (Drive)](https://docs.google.com/document/d/12E9LpzyZGY8WS8PnomUOicMgAhLC9Q2X2yoOmV0zsYs/edit)  
 **Interop annex (R1–R12 / N1–N12)**: writing_papers_ai `posts/OVN-License/publish.md`  
-**Repo LICENSE.md**: historical floor-based sketch — replace when Drive draft freezes; not a second standard.
+**Repo LICENSE.md**: historical floor-based sketch — replace when the license text freezes; not a second standard.
 
 ---
 
@@ -68,7 +69,7 @@ Normative REQs: `REQ-OVN-PROTO-*`, `REQ-OVN-POOL-*`.
 
 | Annex | Intent | REQ ID | Notes |
 |-------|--------|--------|-------|
-| R1 | License id/version + regime; network presence ≠ coverage | **REQ-OVN-L-01** | Machine-readable mark on Layer 0 / Agreement |
+| R1 | License id/version + regime + SPDX `LicenseRef-OVN-0.1`; network presence ≠ coverage | **REQ-OVN-L-01** | Machine-readable mark on Layer 0 / Agreement |
 | R2 | Agent identity + signatures | **REQ-OVN-L-02** | Holochain keys; signed contribs/grants/acceptances |
 | R3 | Contribution accounting + individual authorship links | **REQ-OVN-L-03** | Extends `REQ-NDO-EXT-07–11` |
 | R4 | Separate economic context vs covered resource | **REQ-OVN-L-04** | Groups/work contexts vs NDO; see revised `REQ-GROUP-17` |
@@ -77,14 +78,14 @@ Normative REQs: `REQ-OVN-PROTO-*`, `REQ-OVN-POOL-*`.
 | R7 | Legal steward role (initiate / standing / receive-funds) | **REQ-OVN-L-07** | Distinct from operational custodian |
 | R8 | First-layer dependency / lineage links | **REQ-OVN-L-08** | Extends `REQ-NDO-EXT-01–06`; citation/use events |
 | R9 | Dual-level BRA + resource→contributor outflow | **REQ-OVN-L-09** | Group BRA then NDO BRA; Unyt or Custodian fiat |
-| R10 | P2P vs external-use classification + assent evidence | **REQ-OVN-L-10** | Portal/attestation objects |
-| R11 | Forkability with license/lineage/grant inheritance | **REQ-OVN-L-11** | Default: point-to-parent for prior grants |
-| R12 | Counsel-ready evidence export | **REQ-OVN-L-12** | Export package; enforceability is counsel |
+| R10 | P2P vs external-use classification + sector-blind fees + carve-outs + assent | **REQ-OVN-L-10** | Portal/attestation objects; PARAM-07/08 |
+| R11 | Fork right + minimum fork kit (lineage is anti-enclosure) | **REQ-OVN-L-11** | Tooling export satisfies inherited lineage |
+| R12 | Counsel-ready evidence export sufficient for the fork kit | **REQ-OVN-L-12** | Export package; enforceability is counsel |
 
 ### 3.1 Software-module requirements (normative)
 
-- **REQ-OVN-L-01: License and regime binding.** Each software-module covered NDO SHALL carry a machine-readable (or unambiguously queryable) mark of: OVN License software-module identity and version; `property_regime` of `Commons` or `Nondominium`; and an explicit statement that DHT presence alone does not imply coverage.  
-  **Falsifier:** a Digital Commons/Nondominium software NDO with no license identity/version queryable from the DHT or exported evidence package.
+- **REQ-OVN-L-01: License and regime binding.** Each software-module covered NDO SHALL carry a machine-readable (or unambiguously queryable) mark of: OVN License software-module identity and version; SPDX short identifier `LicenseRef-OVN-0.1`; `property_regime` of `Commons` or `Nondominium`; and an explicit statement that DHT presence alone does not imply coverage. `LicenseRef-OVN-0.1` is a custom SPDX `LicenseRef` for repository metadata (`Cargo.toml`, `package.json`, REUSE / `SPDX-License-Identifier`). It is not an SPDX License List entry and MUST NOT be represented as SPDX-listed or OSI-approved by the short form alone. The human-readable license file remains the primary license text.  
+  **Falsifier:** a Digital Commons/Nondominium software NDO with no license identity/version queryable from the DHT or exported evidence package, or a machine-readable declaration that omits `LicenseRef-OVN-0.1` where SPDX metadata is used.
 
 - **REQ-OVN-L-02: Signatures.** Participants SHALL cryptographically sign contribution records, stewardship grants, and acceptances intended for standing or BRA. Anonymous unsigned logs SHALL NOT qualify as authorship evidence for R6/R12 paths.
 
@@ -103,11 +104,14 @@ Normative REQs: `REQ-OVN-PROTO-*`, `REQ-OVN-POOL-*`.
 
 - **REQ-OVN-L-09: Dual-level benefit redistribution.** Tangible benefits received by an economic context (Group) MUST trigger: (a) immediate peer-governed allocation to first-layer dependency covered NDOs (or their settlement rails); (b) redistribution of the remainder under that Group’s rules. When a covered NDO receives a share, its NDO BRA MUST pay entitled contributors (person or Group agents), MAY retain an NDO fund, and MAY cascade further to first-layer dependency NDOs. Settlement MAY be automated (Unyt) or mandated to a Custodian for fiat.
 
-- **REQ-OVN-L-10: P2P vs external use.** The network or portal MUST distinguish use inside a recognized P2P arrangement from external use requiring registration, an external-use agreement, and peer-governed monetary terms. Assent evidence (terms version, identity, assent, timestamp) MUST be retainable. License payments are **not** contributions (**REQ-OVN-PROTO-06**).
+- **REQ-OVN-L-10: P2P vs external use.** The network or portal MUST distinguish use inside a recognized P2P arrangement from external use. External use requires registration, an external-use agreement, and peer-governed monetary terms, except for the carve-outs below. External-use terms are **not** differentiated by public, private, or solidarity sector. Organizational use outside a recognized P2P relationship — including non-transactional internal deployment — remains external use and is fee-bearing, subject to any de minimis threshold (PARAM-07) and cure period (PARAM-08). Uses that do **not** by themselves require an external-use agreement or fee: research; education and teaching; personal non-commercial use by a natural person. Those carve-outs do not waive attribution, provenance, lineage, anti-enclosure, or the minimum fork kit (REQ-OVN-L-11). Assent evidence (terms version, identity, assent, timestamp) MUST be retainable for fee-bearing external use. License payments are **not** contributions (**REQ-OVN-PROTO-06**).  
+  **Falsifier:** a fee exemption for organizational internal use outside P2P, or a sector gate that treats public or solidarity organizations as non-external by category.
 
-- **REQ-OVN-L-11: Fork inheritance.** Forking a covered NDO MUST remain possible under peer rules, MUST carry license identity/version, contribution/lineage history, and stewardship-grant restraints forward, and MUST NOT allow dropping those restraints to privatize prior commons contributions. Default for prior grants: point-to-parent; new contributions require new grants.
+- **REQ-OVN-L-11: Fork inheritance.** Forking a covered NDO MUST remain possible. Lineage preservation is an anti-enclosure requirement, not a restriction on the right to fork. An honest fork satisfies inherited-lineage obligations by retaining or regenerating the **minimum fork kit**: (1) the license file and license identity, including SPDX `LicenseRef-OVN-0.1` where machine-readable metadata is used; (2) the upstream canonical artifact identity, or a clear statement of the inherited identity; (3) an upstream link or equivalent lineage pointer; (4) a contribution and lineage record for inherited work, which MAY be generated by tooling. Records produced automatically by contribution accounting, and Private Participation Receipts or related evidence packages, satisfy REQ-OVN-L-03, REQ-OVN-L-11, and REQ-OVN-L-12 for **inherited** contributions when they are retained with the fork and remain inspectable. Manual reconstruction is not required where that tooling output is available. Discarding the kit is non-compliance; it does not escape the obligation. Default for prior stewardship grants: point-to-parent. New contributions accepted into the fork still require REQ-OVN-L-05 and REQ-OVN-L-06.  
+  **Falsifier:** a fork path that requires a hand-maintained duplicate register when an upstream evidence export exists, or a fork that can drop inherited license identity, lineage, or stewardship restraints.
 
-- **REQ-OVN-L-12: Evidence export.** The system MUST export a counsel-ready package: signed contributions, transfers, stewardship grants, steward designation, license/version ids, settlement destinations. Enforceability in any jurisdiction remains a counsel matter.
+- **REQ-OVN-L-12: Evidence export.** The system MUST export a counsel-ready package: signed contributions, transfers, stewardship grants, steward designation, license/version ids (including SPDX short identifier where used), lineage, and settlement destinations. An upstream export MUST be sufficient input for the minimum fork kit (REQ-OVN-L-11). Enforceability in any jurisdiction remains a counsel matter (REQ-OVN-LEGAL-01).  
+  **Enforcement weight.** Anti-dishonesty does not depend on making honest compliance costly. The levers are: evidence (content hashes, signed manifests, this export); the legal steward (REQ-OVN-L-07); and inherited external-use, settlement, and stewardship obligations that a fork MUST NOT bypass. When a fork appears to erase lineage, an affiliate SHOULD collect and preserve, where available: the alleged fork’s license file and claimed identity; missing or altered kit items; upstream canonical identity, version, hashes, and signed manifests; the upstream evidence export; the current legal-steward designation and settlement destination; evidence of bypassed inherited external-use obligations; and reproducible observations (dates, URLs, repository states). Affiliate collection is documentation and escalation support. It does not by itself authorize formal legal action. Curable failures SHOULD receive notice and the cure period (PARAM-08) before formal enforcement, except willful enclosure, falsification of lineage, or other bad-faith evasion. The collection checklist is specified in Common Framework §16 of `OVN-license-0.1.md`.
 
 ---
 
@@ -505,6 +509,48 @@ Each entry below is formatted for **verbatim reproduction** as a Rust `// EXPERI
 
 ---
 
+### PARAM-07: `external_use_de_minimis`
+
+```
+// EXPERIMENTAL PARAMETER — PARAM-07: external_use_de_minimis
+// Description: Amount or activity level below which otherwise fee-triggering
+//   external use does not require payment (REQ-OVN-L-10).
+// Rationale: Spare trivial experiments without sheltering sustained extraction
+//   by organizations outside a recognized P2P relationship.
+// Status: hypothesis
+// Hypothesis: a low annual or per-period threshold; zero is allowed if
+//   governance chooses no de minimis exemption
+// Governance tier: B (network default fee schedule); artifact governance may
+//   record a narrower schedule but MUST NOT exempt organizational internal use
+//   outside P2P by category
+// Falsifier: de minimis is a compile-time constant, or organizational internal
+//   use outside P2P is fee-free regardless of threshold
+// HYPOTHESIS — GOVERNED BY Tier B
+```
+
+---
+
+### PARAM-08: `external_use_cure_period`
+
+```
+// EXPERIMENTAL PARAMETER — PARAM-08: external_use_cure_period
+// Description: Time after effective notice during which a notified party may
+//   cure a curable external-use, fee, registration, or inherited-lineage
+//   failure before formal enforcement (REQ-OVN-L-10, REQ-OVN-L-12).
+// Rationale: Makes good faith visible and lowers risk for small honest forks
+//   without excusing refusal to cure.
+// Status: hypothesis
+// Hypothesis / default: 30 days from effective notice
+// Excludes: willful enclosure, falsification of lineage, or other bad-faith evasion
+// Governance tier: B (network default); MUST NOT be shortened to zero for
+//   curable failures without a recorded governance decision
+// Falsifier: formal enforcement of a curable failure with no notice window,
+//   or a cure period that covers willful lineage falsification
+// HYPOTHESIS — GOVERNED BY Tier B
+```
+
+---
+
 ## 16. External dependency placeholder NDOs (`REQ-OVN-PLACEHOLDER-*`)
 
 Any agent in a Group may create a `NondominiumIdentity` for an **external** open-source project that the Group depends on. This **placeholder NDO** serves as an economic anchor: Layer 1 flows can begin accruing to it, and the real maintainers of the project can be invited to claim contributor status and receive those flows.
@@ -529,4 +575,4 @@ Growth strategy: Nondominium itself does this for Holochain, ValueFlows, and hRE
 
 ---
 
-*Living document. When the Drive Common Framework / Software Module freezes, update license identity/version strings here and coordinate LICENSE.md replacement. When the hardware module drafts, expand §8. Experimental parameters in §14 are hypotheses — do not harden them as compile-time constants without network governance.*
+*Living document. Current license text is `posts/OVN-License/OVN-license-0.1.md` (`LicenseRef-OVN-0.1`). The Drive draft remains a historical and counsel source. When that text freezes, update license identity/version strings here and coordinate LICENSE.md replacement. When the hardware module drafts, expand §8. Experimental parameters in §15 are hypotheses — do not harden them as compile-time constants without network governance.*

@@ -319,7 +319,7 @@ The following requirements apply **only when the host application enables the So
 
 ## 4.7 OVN License and Protocol Sustainability (Post-MVP)
 
-> **Status**: Normative requirements in [ovn-license-integration.md](post-mvp/ovn-license-integration.md). Implementation phasing: [implementation_plan.md](../implementation_plan.md) §12.8. External draft: [About Licensing (Drive)](https://docs.google.com/document/d/12E9LpzyZGY8WS8PnomUOicMgAhLC9Q2X2yoOmV0zsYs/edit). Interop annex R1–R12 / N1–N12: publish.md in the OVN-License writing folder. **Not legal advice**; counsel gate REQ-OVN-LEGAL-01.
+> **Status**: Normative requirements in [ovn-license-integration.md](post-mvp/ovn-license-integration.md). Implementation phasing: [implementation_plan.md](../implementation_plan.md) §12.8. Current license text: `OVN-license-0.1.md` in the OVN-License writing folder (SPDX `LicenseRef-OVN-0.1`). Historical/counsel source: [About Licensing (Drive)](https://docs.google.com/document/d/12E9LpzyZGY8WS8PnomUOicMgAhLC9Q2X2yoOmV0zsYs/edit). Interop annex R1–R12 / N1–N12: publish.md in that folder. **Not legal advice**; counsel gate REQ-OVN-LEGAL-01. External organizational use outside a recognized P2P relationship remains fee-bearing (sector-blind, including non-transactional internal deployment). Fee/registration carve-outs are research, education, and personal use by a natural person only; de minimis and a 30-day cure are governed parameters (PARAM-07, PARAM-08).
 
 ### Two layers (do not collapse)
 
@@ -336,7 +336,7 @@ The following requirements apply **only when the host application enables the So
 - **REQ-OVN-POOL-01 – REQ-OVN-POOL-06**: Layer 1 automatic currency pool (before redistribution; Tier B rate/shapes; Unyt formula carrier; protocol NDO in every pool). See `ovn-license-integration.md` §12.
 - **REQ-OVN-INTENT-01 – REQ-OVN-INTENT-06**: Layer 2 stigmergic commitment machinery (Intents on Layer 0; all contribution types equal; ValueFlows fulfillment; structural independence from Layer 1). See §13.
 - **REQ-OVN-PLACEHOLDER-01 – REQ-OVN-PLACEHOLDER-04**: External dependency placeholder NDOs (creator ≠ contributor; invitation seam; unclaimed-flow configurability). See §16.
-- **PARAM-01 – PARAM-06**: Open experimental parameters (pool rate, shape defaults, grace period, Intent quorum, unclaimed flows) — hypotheses for Tier B/C governance; formatted for Rust/UI comments. See §15.
+- **PARAM-01 – PARAM-08**: Open experimental parameters (pool rate, shape defaults, grace period, Intent quorum, unclaimed flows, external-use de minimis, external-use cure period) — hypotheses for Tier B/C governance; formatted for Rust/UI comments. See §15.
 - **REQ-OVN-ASSET-01 – REQ-OVN-ASSET-04**: Canonical Layer 1 package/store; single repo acceptable now; versioning DAG deferred; hardware packages await HW module.
 - **REQ-OVN-HW-00**: Placeholder — await hardware module draft.
 - Dual-level BRA revises Group vs NDO benefit roles: see updated `REQ-GROUP-17` in `lobby-dna.md`.

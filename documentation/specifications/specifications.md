@@ -1622,11 +1622,14 @@ Software-module covered NDOs (`Digital` + `Commons`|`Nondominium` + software art
 pub struct OvnLicenseBinding {
     pub license_module: OvnLicenseModule, // Software (Hardware reserved)
     pub license_id: String,               // e.g. "OVN-License"
-    pub license_version: String,          // Drive draft version label when frozen
+    pub license_version: String,          // current text: OVN-license-0.1
+    pub spdx_id: String,                  // "LicenseRef-OVN-0.1" (custom LicenseRef; not SPDX-listed)
     pub property_regime: PropertyRegime,  // Commons | Nondominium
     pub coverage_explicit: bool,          // true = intentionally covered; presence ≠ coverage
 }
 ```
+
+The human-readable license file remains primary. `spdx_id` is for repository metadata (`Cargo.toml`, `package.json`, REUSE). It MUST NOT be represented as an SPDX License List entry or as OSI approval (`REQ-OVN-L-01`).
 
 ### 8.2 Commons Stewardship Grant and legal steward
 
@@ -1691,12 +1694,14 @@ pub struct BenefitReceipt {
 
 pub struct ProtocolBraClause {
     pub protocol_ndo_identity_hash: ActionHash,
-    pub trickle_bps: u32, // 0.0001% = 0.001 bps → store as rational; recommend milli-bps or fixed 1e-6 scale
-    pub immutable: bool,  // always true for protocol clause
+    /// Protocol NDO is a non-removable first-layer dependency (REQ-OVN-PROTO-03/04).
+    /// Its share comes from the governed Layer 1 pool rate (PARAM-01), not a
+    /// privileged fixed trickle.
+    pub included_in_layer1_pool: bool, // always true
 }
 ```
 
-Every NDO `Agreement` MUST include `ProtocolBraClause` (`REQ-OVN-PROTO-04`). Group BRA fires first-layer hops on Group `BenefitReceipt`; NDO BRA fires on NDO receipt (`REQ-OVN-L-09`, revised `REQ-GROUP-17`).
+Every NDO `Agreement` MUST include `ProtocolBraClause` (`REQ-OVN-PROTO-04`). The protocol NDO participates in the Layer 1 pool like any other first-layer dependency. Group BRA fires first-layer hops on Group `BenefitReceipt`; NDO BRA fires on NDO receipt (`REQ-OVN-L-09`, revised `REQ-GROUP-17`).
 
 **LicensePayment ≠ Contribution** (`REQ-OVN-PROTO-06`).
 
@@ -1719,7 +1724,39 @@ pub struct OvnEvidencePackage {
 }
 ```
 
-Counsel-ready; enforceability UNVERIFIED (`REQ-OVN-LEGAL-01`).
+Counsel-ready; enforceability UNVERIFIED (`REQ-OVN-LEGAL-01`). An upstream export MUST be sufficient for the minimum fork kit (`REQ-OVN-L-11` / `REQ-OVN-L-12`).
+
+### 8.6.1 Minimum fork kit (design target)
+
+Inherited-lineage compliance for an honest fork is satisfied by retaining or regenerating:
+
+1. License file and license identity, including `spdx_id` where machine-readable metadata is used.
+2. Upstream canonical artifact identity.
+3. Upstream link or equivalent lineage pointer.
+4. Contribution and lineage record for inherited work, which tooling (contribution-accounting export, PPRs, evidence package) MAY generate.
+
+New contributions accepted into the fork still follow improvement transfer and stewardship grant (`REQ-OVN-L-05` / `REQ-OVN-L-06`). Lineage preservation is anti-enclosure, not a brake on forking.
+
+### 8.6.2 External-use policy fields (design target)
+
+```rust
+pub enum ExternalUseCarveOut {
+    Research,
+    Education,
+    PersonalNaturalPerson,
+}
+
+pub struct ExternalUsePolicy {
+    /// Organizational use outside P2P is fee-bearing, including non-transactional
+    /// internal deployment. Not differentiated by public, private, or solidarity sector.
+    pub sector_blind: bool, // always true
+    pub carve_outs: Vec<ExternalUseCarveOut>,
+    pub de_minimis: Option<f64>,       // PARAM-07; None = no exemption
+    pub cure_period_days: u32,         // PARAM-08; hypothesis default 30
+}
+```
+
+Carve-outs do not waive lineage, attribution, anti-enclosure, or the minimum fork kit. Curable failures receive notice and `cure_period_days` before formal enforcement, except willful enclosure or lineage falsification.
 
 ### 8.7 Canonical asset store (spec sketch)
 
@@ -1733,7 +1770,7 @@ Layer 1 `DigitalAsset` / CapabilitySlot package pointer(s) for software-module N
 | `submit_improvement` / `decide_improvement` | Group→NDO accept/reject + transfer |
 | `sign_commons_stewardship_grant` | Grant + stewardship-grant PPR |
 | `designate_legal_steward` | Steward role record |
-| `record_benefit_receipt` | Trigger BRA / protocol trickle |
+| `record_benefit_receipt` | Trigger BRA / Layer 1 pool settlement |
 | `ensure_protocol_bra_clause` | Template enforcement on Agreement |
 | `export_ovn_evidence_package` | REQ-OVN-L-12 |
 | `create_ndo` (extended) | HardLink to protocol NDO + BRA template |
