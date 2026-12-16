@@ -473,7 +473,7 @@ pub fn derive_reputation_summary(
 // ============================================================================
 
 /// Create links for a PPR claim to enable discovery and organization
-fn create_claim_links(
+pub(crate) fn create_claim_links(
   claim_hash: &ActionHash,
   claim: &PrivateParticipationClaim,
   agent: &AgentPubKey,
@@ -518,7 +518,7 @@ fn create_signing_data(input: &IssueParticipationReceiptsInput) -> ExternResult<
 }
 
 /// Create a cryptographically secure hash using BLAKE3
-fn create_secure_hash(data: &[u8]) -> ExternResult<[u8; 32]> {
+pub(crate) fn create_secure_hash(data: &[u8]) -> ExternResult<[u8; 32]> {
   // Use BLAKE3 for cryptographically secure hashing (32 bytes output)
   let mut hasher = Hasher::new();
   hasher.update(data);

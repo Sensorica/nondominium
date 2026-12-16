@@ -27,6 +27,11 @@ pub enum ParticipationClaimType {
   ValidationActivity,             // For performing validation duties beyond specific transactions
   RuleCompliance,                 // For consistent adherence to governance protocols
 
+  // Commons stewardship (REQ-OVN-L-06): issued when an improvement is accepted into
+  // a covered NDO and the author signs a CommonsStewardshipGrant. This is a DISTINCT
+  // category from custody / participation PPRs — stewardship standing, not ownership.
+  CommonsStewardshipGrant,
+
   // Resource End-of-Life Management
   EndOfLifeDeclaration, // Declaring agent receives this for end-of-life declaration
   EndOfLifeValidation,  // Expert validator receives this for end-of-life validation
@@ -64,6 +69,9 @@ impl ParticipationClaimType {
         "Validation duties performed beyond specific transactions"
       }
       ParticipationClaimType::RuleCompliance => "Consistent adherence to governance protocols",
+      ParticipationClaimType::CommonsStewardshipGrant => {
+        "Commons stewardship grant signed for accepted improvement"
+      }
       ParticipationClaimType::EndOfLifeDeclaration => "Resource end-of-life declaration submitted",
       ParticipationClaimType::EndOfLifeValidation => "Resource end-of-life validation performed",
     }
@@ -335,6 +343,7 @@ pub struct ReputationSummary {
   pub custody_claims: u32,
   pub service_claims: u32,
   pub governance_claims: u32,
+  pub stewardship_grant_claims: u32,
   pub end_of_life_claims: u32,
 
   /// Time period this summary covers
@@ -367,6 +376,7 @@ impl ReputationSummary {
         custody_claims: 0,
         service_claims: 0,
         governance_claims: 0,
+        stewardship_grant_claims: 0,
         end_of_life_claims: 0,
         period_start,
         period_end,
@@ -387,6 +397,7 @@ impl ReputationSummary {
     let mut custody_claims = 0;
     let mut service_claims = 0;
     let mut governance_claims = 0;
+    let mut stewardship_grant_claims = 0;
     let mut end_of_life_claims = 0;
 
     for claim in &claims {
@@ -411,6 +422,8 @@ impl ReputationSummary {
         | ParticipationClaimType::ValidationActivity
         | ParticipationClaimType::RuleCompliance => governance_claims += 1,
 
+        ParticipationClaimType::CommonsStewardshipGrant => stewardship_grant_claims += 1,
+
         ParticipationClaimType::EndOfLifeDeclaration
         | ParticipationClaimType::EndOfLifeValidation => end_of_life_claims += 1,
       }
@@ -423,6 +436,7 @@ impl ReputationSummary {
       custody_claims,
       service_claims,
       governance_claims,
+      stewardship_grant_claims,
       end_of_life_claims,
       period_start,
       period_end,
@@ -438,6 +452,7 @@ impl ReputationSummary {
       "custody" => self.custody_claims,
       "service" => self.service_claims,
       "governance" => self.governance_claims,
+      "stewardship_grant" => self.stewardship_grant_claims,
       "end_of_life" => self.end_of_life_claims,
       _ => return None,
     };

@@ -1614,24 +1614,60 @@ Full detail: `documentation/specifications/ui_architecture.md §15`.
 > **PRD summary:** `requirements.md` §4.7. **Implementation checklist:** `implementation_plan.md` §12.8.  
 > Software module only for now; hardware module deferred (`REQ-OVN-HW-*`).
 
-### 8.1 License binding on Layer 0 / Agreement
+### 8.1 License binding (general model; OVN is one kind)
 
-Software-module covered NDOs (`Digital` + `Commons`|`Nondominium` + software artifact class) SHALL expose queryable fields (on `NondominiumIdentity`, linked Agreement, or both):
+> **Status:** ✅ Implemented in `zome_resource` (`LicenseBinding` entry + `NdoToLicense` /
+> `LicenseBindingUpdates` links; coordinator `license.rs`). Layer 0 classification fields
+> stay immutable (ADR-013 DnaHash binding); the license is a **separate, versionable**
+> entry linked from the NDO identity.
+
+Any `Digital` or `Hybrid` NDO can carry a license. The OVN License software module is one
+`LicenseKind`; copyleft, permissive, proprietary, Peer Production License, and custom
+licenses are equally first-class. Coherence with `property_regime` / `resource_nature` is
+enforced Hard/Soft by `check_license_coherence` (`crates/shared/src/constraints.rs`).
 
 ```rust
-pub struct OvnLicenseBinding {
-    pub license_module: OvnLicenseModule, // Software (Hardware reserved)
-    pub license_id: String,               // e.g. "OVN-License"
-    pub license_version: String,          // current text: OVN-license-0.1
-    pub spdx_id: String,                  // "LicenseRef-OVN-0.1" (custom LicenseRef; not SPDX-listed)
-    pub property_regime: PropertyRegime,  // Commons | Nondominium
-    pub coverage_explicit: bool,          // true = intentionally covered; presence ≠ coverage
+pub enum LicenseKind {
+    OvnLicense,              // SPDX LicenseRef-OVN-0.1; Commons|Nondominium only; irrevocable
+    PeerProductionLicense,   // copyfarleft reciprocity
+    Copyleft,                // GPL / AGPL / CC-BY-SA family
+    Permissive,              // MIT / Apache / BSD family
+    Proprietary,             // all-rights-reserved
+    Custom(String),          // any other named license (no auto-rank)
+}
+
+pub struct LicenseBinding {
+    pub ndo_identity_hash: ActionHash, // immutable
+    pub kind: LicenseKind,
+    pub license_id: String,            // e.g. "OVN-License", "MIT"
+    pub license_version: String,       // e.g. "OVN-license-0.1"
+    pub spdx_id: Option<String>,       // metadata only; custom LicenseRef allowed
+    pub coverage_explicit: bool,       // true = intentionally covered; presence ≠ coverage
+    pub bound_by: AgentPubKey,
+    pub bound_at: Timestamp,
+    pub note: Option<String>,
 }
 ```
 
-The human-readable license file remains primary. `spdx_id` is for repository metadata (`Cargo.toml`, `package.json`, REUSE). It MUST NOT be represented as an SPDX License List entry or as OSI approval (`REQ-OVN-L-01`).
+**Anti-enclosure relicensing ratchet (REQ-OVN-L-06):** updates are opening-only via
+`LicenseKind::openness_rank` (`Proprietary < Permissive < Copyleft < PeerProductionLicense
+< OvnLicense`). Closing (toward enclosure) is rejected. An `OvnLicense` binding is
+irrevocable; any binding on a `Nondominium` NDO is frozen. `Custom` has no rank — moving
+to/from `Custom` requires governance, not an integrity auto-update. Deletes are always
+invalid.
+
+The human-readable license file remains primary. `spdx_id` is for repository metadata
+(`Cargo.toml`, `package.json`, REUSE). It MUST NOT be represented as an SPDX License List
+entry or as OSI approval (`REQ-OVN-L-01`).
+
+Coordinator API: `bind_license`, `update_license_binding`, `get_license`,
+`get_license_history`, `check_license_constraints` (dry-run).
 
 ### 8.2 Commons Stewardship Grant and legal steward
+
+> **Status:** ✅ Implemented in `zome_gouvernance` (`CommonsStewardshipGrant`,
+> `LegalStewardRole` entries; coordinators `stewardship.rs`, `legal_steward.rs`).
+> Issuing a grant mints a `ParticipationClaimType::CommonsStewardshipGrant` PPR.
 
 On improvement acceptance into a covered NDO:
 
@@ -1649,19 +1685,29 @@ pub struct CommonsStewardshipGrant {
 pub enum LegalStewardRef {
     Custodian { org_name: String, agent: Option<AgentPubKey> },
     NamedRepresentative(AgentPubKey),
-    Dual { custodian: Box<LegalStewardRef>, representative: AgentPubKey },
+    // Flattened Dual (no recursive Box) for integrity-entry safety.
+    Dual {
+        custodian_org: String,
+        custodian_agent: Option<AgentPubKey>,
+        representative: AgentPubKey,
+    },
 }
 
 /// Separable capacities (REQ-OVN-L-07): initiate | standing | receive_funds
 pub struct LegalStewardRole {
+    pub ndo_identity_hash: ActionHash,
     pub stewards: LegalStewardRef,
     pub can_initiate: bool,
     pub can_hold_standing: bool,
     pub receive_funds_destination: SettlementDestination,
+    pub designated_by: AgentPubKey,
+    pub designated_at: Timestamp,
 }
 ```
 
-Issue a **stewardship-grant** PPR category distinct from custody/participation PPRs. Private copyright co-ownership MUST NOT be encoded as the standing mechanism.
+Issue a **stewardship-grant** PPR category distinct from custody/participation PPRs.
+Private copyright co-ownership MUST NOT be encoded as the standing mechanism. Integrity
+rejects a grant on an NDO whose regime is not `Commons` or `Nondominium`.
 
 ### 8.3 Improvement submit / accept / transfer
 
@@ -1683,6 +1729,10 @@ On `Accepted`, signed contributions transfer into the NDO graph with provenance 
 
 ### 8.4 BenefitReceipt and BRA template
 
+> **Status:** ✅ `BenefitReceipt` entry + `record_benefit_receipt` implemented
+> (`benefit_receipt.rs`). Dual-level BRA / Layer 1 pool firing on receipt is a
+> Phase B seam (commented in coordinator + `ovn_layer12_seams.rs`).
+
 ```rust
 pub struct BenefitReceipt {
     pub recipient: BenefitRecipient, // Group context or NDO identity
@@ -1690,6 +1740,7 @@ pub struct BenefitReceipt {
     pub currency: String,
     pub received_at: Timestamp,
     pub source_event: Option<ActionHash>,
+    pub recorded_by: AgentPubKey,
 }
 
 pub struct ProtocolBraClause {
@@ -1707,20 +1758,30 @@ Every NDO `Agreement` MUST include `ProtocolBraClause` (`REQ-OVN-PROTO-04`). The
 
 ### 8.5 Protocol NDO bootstrap, HardLink, Group anchor
 
+> **Status:** `NdoLinkType::ProtocolDependency` / `FirstLayerDependency` are in
+> shared types; `NdoHardLink.fulfillment_hash` is now `Option` (required for lineage
+> links, forbidden for dependency links). Bootstrap / HardLink-on-create / Group
+> anchor are Phase B seams (commented in `ndo_identity.rs`, `agreement.rs`,
+> `group_profile.rs`).
+
 - Bootstrap Nondominium NDO at network live (`REQ-OVN-PROTO-01`).
 - Anchor in every Group (`REQ-NDO-EXT-17` / `REQ-OVN-PROTO-02`).
 - On NDO create: immutable HardLink to protocol NDO (`REQ-NDO-EXT-18` / `REQ-OVN-PROTO-03`).
 
 ### 8.6 Evidence export
 
+> **Status:** ✅ `export_ovn_evidence_package` implemented (`evidence.rs`).
+
 ```rust
 pub struct OvnEvidencePackage {
+    pub ndo_identity_hash: ActionHash,
     pub signed_contributions: Vec<ActionHash>,
-    pub transfers: Vec<ActionHash>,
+    pub hard_links: Vec<ActionHash>,          // lineage / transfer hard links
     pub stewardship_grants: Vec<ActionHash>,
-    pub legal_steward: LegalStewardRole,
-    pub license_binding: OvnLicenseBinding,
+    pub legal_steward: Option<LegalStewardRole>,
+    pub license_binding: Option<Record>,      // cross-zome LicenseBinding record
     pub settlement_destinations: Vec<SettlementDestination>,
+    pub legal_enforceability_verified: bool,  // always false — REQ-OVN-LEGAL-01
 }
 ```
 
@@ -1762,18 +1823,22 @@ Carve-outs do not waive lineage, attribution, anti-enclosure, or the minimum for
 
 Layer 1 `DigitalAsset` / CapabilitySlot package pointer(s) for software-module NDOs (`REQ-OVN-ASSET-01/02`). Single repo acceptable. Version DAG deferred (`REQ-OVN-ASSET-03`, `ndo-versioning.md`).
 
-### 8.8 Coordinator APIs (design targets — not yet in code)
+### 8.8 Coordinator APIs
 
-| Function | Purpose |
-|----------|---------|
-| `bind_ovn_software_license` | Attach `OvnLicenseBinding` to NDO |
-| `submit_improvement` / `decide_improvement` | Group→NDO accept/reject + transfer |
-| `sign_commons_stewardship_grant` | Grant + stewardship-grant PPR |
-| `designate_legal_steward` | Steward role record |
-| `record_benefit_receipt` | Trigger BRA / Layer 1 pool settlement |
-| `ensure_protocol_bra_clause` | Template enforcement on Agreement |
-| `export_ovn_evidence_package` | REQ-OVN-L-12 |
-| `create_ndo` (extended) | HardLink to protocol NDO + BRA template |
-| `create_group` / `ensure_membership` (extended) | Anchor protocol NDO |
+| Function | Status | Purpose |
+|----------|--------|---------|
+| `bind_license` / `update_license_binding` / `get_license` / `get_license_history` / `check_license_constraints` | ✅ | General `LicenseBinding` (OVN is one `LicenseKind`); opening-only ratchet |
+| `sign_commons_stewardship_grant` / `get_stewardship_grants` | ✅ | Grant + stewardship-grant PPR (`REQ-OVN-L-06`) |
+| `designate_legal_steward` / `update_legal_steward` / `get_legal_steward` | ✅ | Steward role record (`REQ-OVN-L-07`, `REQ-OVN-PROTO-10`) |
+| `record_benefit_receipt` / `get_ndo_benefit_receipts` / `get_group_benefit_receipts` | ✅ entry; BRA/pool Phase B seam | Currency inflow trigger (`REQ-OVN-PROTO-05`) |
+| `export_ovn_evidence_package` | ✅ | Counsel-ready export (`REQ-OVN-L-12`); enforceability unverified |
+| `create_ndo_hard_link` (ProtocolDependency / FirstLayerDependency) | ✅ types + optional fulfillment | Dependency/lineage hard links (`REQ-OVN-L-08`, `REQ-OVN-PROTO-03`) |
+| `submit_improvement` / `decide_improvement` | 🔄 design target | Group→NDO accept/reject + transfer |
+| `ensure_protocol_bra_clause` | 🔄 Phase B seam | Template enforcement on Agreement |
+| `create_ndo` (extended) | 🔄 Phase B seam | HardLink to protocol NDO + BRA template |
+| `create_group` / `ensure_membership` (extended) | 🔄 Phase B seam | Anchor protocol NDO |
+
+Layer 1/2 seams (POOL / INTENT / PLACEHOLDER / ASSET / external-use) and PARAM-01..08
+live as comment-only modules in `zome_gouvernance/src/ovn_layer12_seams.rs`.
 
 ---

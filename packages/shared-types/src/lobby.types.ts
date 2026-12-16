@@ -59,17 +59,25 @@ export interface NdoHardLink {
   to_ndo_dna_hash: DnaHash;
   to_ndo_identity_hash: ActionHash;
   link_type: NdoLinkType;
-  fulfillment_hash: ActionHash;
+  // REQUIRED for lineage/composition links (Component/DerivedFrom/Supersedes);
+  // null for dependency links (ProtocolDependency/FirstLayerDependency) created
+  // at NDO-create time (REQ-OVN-L-08, REQ-OVN-PROTO-03).
+  fulfillment_hash: ActionHash | null;
   created_by: AgentPubKey;
   created_at: Timestamp;
 }
 
-export type NdoLinkType = 'Component' | 'DerivedFrom' | 'Supersedes';
+export type NdoLinkType =
+  | 'Component'
+  | 'DerivedFrom'
+  | 'Supersedes'
+  | 'ProtocolDependency'
+  | 'FirstLayerDependency';
 
 export interface CreateNdoHardLinkInput {
   from_ndo_identity_hash: ActionHash;
   to_ndo_dna_hash: DnaHash;
   to_ndo_identity_hash: ActionHash;
   link_type: NdoLinkType;
-  fulfillment_hash: ActionHash;
+  fulfillment_hash?: ActionHash | null;
 }

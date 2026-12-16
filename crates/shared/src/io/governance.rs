@@ -44,7 +44,10 @@ pub struct CreateNdoHardLinkInput {
   pub to_ndo_dna_hash: DnaHash,
   pub to_ndo_identity_hash: ActionHash,
   pub link_type: NdoLinkType,
-  pub fulfillment_hash: ActionHash,
+  // REQUIRED for lineage/composition links (Component/DerivedFrom/Supersedes);
+  // None for dependency links (ProtocolDependency/FirstLayerDependency) created
+  // at NDO-create time (REQ-OVN-L-08, REQ-OVN-PROTO-03).
+  pub fulfillment_hash: Option<ActionHash>,
 }
 
 /// Input to `get_ndo_hard_links_by_type` in `zome_gouvernance/hard_link.rs`.

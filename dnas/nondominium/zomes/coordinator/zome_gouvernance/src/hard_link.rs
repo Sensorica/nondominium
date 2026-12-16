@@ -12,20 +12,35 @@ pub struct NdoHardLinkRecord {
 /// Requires a valid EconomicEvent fulfillment hash in this DHT.
 #[hdk_extern]
 pub fn create_ndo_hard_link(input: CreateNdoHardLinkInput) -> ExternResult<ActionHash> {
-  // Verify the fulfillment_hash resolves to a valid record
-  let Some(event_record) = get(input.fulfillment_hash.clone(), GetOptions::default())? else {
-    return Err(wasm_error!(WasmErrorInner::Guest(
-      "fulfillment_hash does not resolve to a valid record".to_string()
-    )));
-  };
-  // Verify the record actually holds an EconomicEvent entry
-  let _ = event_record
-    .entry()
-    .to_app_option::<EconomicEvent>()
-    .map_err(|e| wasm_error!(WasmErrorInner::Serialize(e)))?
-    .ok_or_else(|| wasm_error!(WasmErrorInner::Guest(
-      "fulfillment_hash must reference an EconomicEvent entry".to_string()
-    )))?;
+  // Lineage/composition links MUST carry a backing EconomicEvent; dependency
+  // links (ProtocolDependency/FirstLayerDependency) MUST NOT (REQ-OVN-L-08,
+  // REQ-OVN-PROTO-03). Integrity enforces this too; we verify the event here.
+  if input.link_type.requires_fulfillment() {
+    let Some(fulfillment_hash) = input.fulfillment_hash.clone() else {
+      return Err(wasm_error!(WasmErrorInner::Guest(format!(
+        "{} hard link requires a fulfillment_hash",
+        input.link_type
+      ))));
+    };
+    // Verify the fulfillment_hash resolves to a valid EconomicEvent record.
+    let Some(event_record) = get(fulfillment_hash, GetOptions::default())? else {
+      return Err(wasm_error!(WasmErrorInner::Guest(
+        "fulfillment_hash does not resolve to a valid record".to_string()
+      )));
+    };
+    let _ = event_record
+      .entry()
+      .to_app_option::<EconomicEvent>()
+      .map_err(|e| wasm_error!(WasmErrorInner::Serialize(e)))?
+      .ok_or_else(|| wasm_error!(WasmErrorInner::Guest(
+        "fulfillment_hash must reference an EconomicEvent entry".to_string()
+      )))?;
+  } else if input.fulfillment_hash.is_some() {
+    return Err(wasm_error!(WasmErrorInner::Guest(format!(
+      "{} hard link must not carry a fulfillment_hash",
+      input.link_type
+    ))));
+  }
 
   let agent = agent_info()?.agent_initial_pubkey;
   let now = sys_time()?;

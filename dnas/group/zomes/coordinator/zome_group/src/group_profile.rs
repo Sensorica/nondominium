@@ -28,6 +28,14 @@ pub fn create_group(input: GroupProfileInput) -> ExternResult<Record> {
     (),
   )?;
 
+  // ── Phase B seam: protocol NDO group anchor (REQ-OVN-PROTO-02) ──────────────
+  // Every Group must anchor the bootstrap protocol Nondominium NDO so that NDOs
+  // created in this group can resolve it for the mandatory ProtocolDependency
+  // HardLink (REQ-OVN-PROTO-03) and the dual-level BRA (REQ-OVN-L-09). When the
+  // bootstrap protocol NDO exists (REQ-OVN-PROTO-01), write an NdoAnchor for it
+  // here (same NdoAnchor path NDOs use), e.g.:
+  //   create_protocol_ndo_anchor(&profile_hash)?; // TODO(REQ-OVN-PROTO-02)
+
   Ok(record)
 }
 

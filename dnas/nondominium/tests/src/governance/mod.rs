@@ -296,7 +296,7 @@ async fn create_and_get_ndo_hard_link() {
                 to_ndo_dna_hash: to_dna,
                 to_ndo_identity_hash: to_ndo.clone(),
                 link_type: NdoLinkType::Component,
-                fulfillment_hash,
+                fulfillment_hash: Some(fulfillment_hash),
             },
         )
         .await;

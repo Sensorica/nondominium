@@ -1,6 +1,6 @@
 use hdi::prelude::*;
 pub use nondominium_shared::types::{
-  DigitalLocatorKind, IdentificationPattern, InventoryIntent, LifecycleStage, Measure,
+  DigitalLocatorKind, IdentificationPattern, InventoryIntent, LicenseKind, LifecycleStage, Measure,
   NdoDnaProperties, OperationalState, PropertyRegime, ResourceNature, ResourceScope, Rivalry,
 };
 pub use nondominium_shared::rule_data::RuleData;
@@ -140,6 +140,37 @@ pub struct NdoMembership {
   pub role: Option<String>,
 }
 
+// License binding — the general license model (REQ-OVN-L-01; OVN License is one
+// `LicenseKind`). A binding attaches a license to a Digital/Hybrid NDO's digital
+// face. It is a SEPARATE, linked, versionable entry so that:
+//   * Layer 0 (NondominiumIdentity) stays immutable and DnaHash-bound (ADR-013).
+//   * A license can be re-bound (relicensing) WITHOUT touching Layer 0, under the
+//     anti-enclosure ratchet in `validate_update_license_binding`: opening-only,
+//     and an irrevocable (OVN) / Nondominium binding is frozen (REQ-OVN-L-06).
+//
+// `spdx_id` is repository metadata only and MUST NOT be presented as an
+// SPDX-listed / OSI-approved identifier (REQ-OVN-L-01). The human-readable
+// license file remains primary. `coverage_explicit` records that coverage was
+// intentional — presence of a binding alone is not legal coverage.
+#[hdk_entry_helper]
+#[derive(Clone, PartialEq)]
+pub struct LicenseBinding {
+  /// Layer 0 identity this binding covers (immutable).
+  pub ndo_identity_hash: ActionHash,
+  pub kind: LicenseKind,
+  /// Human license identity, e.g. "OVN-License", "MIT", "CC-BY-SA-4.0".
+  pub license_id: String,
+  /// Version string of the license text, e.g. "OVN-license-0.1".
+  pub license_version: String,
+  /// Repository-metadata SPDX short id (custom `LicenseRef` allowed). Metadata only.
+  pub spdx_id: Option<String>,
+  /// True = intentionally covered. Presence of a binding alone ≠ legal coverage.
+  pub coverage_explicit: bool,
+  pub bound_by: AgentPubKey,
+  pub bound_at: Timestamp,
+  pub note: Option<String>,
+}
+
 #[hdk_entry_types]
 #[unit_enum(UnitEntryTypes)]
 #[derive(Serialize, Deserialize, SerializedBytes)]
@@ -149,6 +180,7 @@ pub enum EntryTypes {
   GovernanceRule(GovernanceRule),
   NondominiumIdentity(NondominiumIdentity),
   NdoMembership(NdoMembership),
+  LicenseBinding(LicenseBinding),
 }
 
 #[hdk_link_types]
@@ -181,6 +213,11 @@ pub enum LinkTypes {
 
   // NDO Layer 1 activation: Layer 0 → ResourceSpecification
   NdoToSpecification,
+
+  // License binding (REQ-OVN-L-01): Layer 0 → LicenseBinding, and the binding's
+  // update chain for relicensing history (anti-enclosure ratchet).
+  NdoToLicense,
+  LicenseBindingUpdates,
 
   // Hierarchical linking for efficient queries
   SpecificationToResource,       // ResourceSpec -> EconomicResource
@@ -237,6 +274,9 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
           validate_create_nondominium_identity(&ndi, action.author())
         }
         EntryTypes::NdoMembership(membership) => validate_ndo_membership(&membership),
+        EntryTypes::LicenseBinding(binding) => {
+          validate_create_license_binding(&binding, action.author())
+        }
       },
       OpEntry::UpdateEntry {
         app_entry, action, ..
@@ -293,6 +333,22 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             )))?;
           validate_update_nondominium_identity(&action, &original, &new_ndi)
         }
+        EntryTypes::LicenseBinding(new_binding) => {
+          let original_record = must_get_valid_record(action.original_action_address.clone())?;
+          let original: LicenseBinding = original_record
+            .entry()
+            .to_app_option()
+            .map_err(|e| {
+              wasm_error!(WasmErrorInner::Guest(format!(
+                "Failed to deserialize original LicenseBinding: {:?}",
+                e
+              )))
+            })?
+            .ok_or(wasm_error!(WasmErrorInner::Guest(
+              "Original LicenseBinding entry not found in record".to_string()
+            )))?;
+          validate_update_license_binding(action.author(), &original, &new_binding)
+        }
       },
       _ => Ok(ValidateCallbackResult::Valid),
     },
@@ -327,6 +383,15 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
         };
         match original_app_entry {
           EntryTypes::NondominiumIdentity(_) => validate_delete_nondominium_identity(),
+          // A license binding cannot be deleted away: deletion would be an
+          // enclosure side-channel (drop the OVN/Commons binding, then re-bind
+          // closed). Relicensing happens only through the opening-only update
+          // ratchet (REQ-OVN-L-06). Updating an entry does not emit a Delete,
+          // so this never blocks legitimate relicensing.
+          EntryTypes::LicenseBinding(_) => Ok(ValidateCallbackResult::Invalid(
+            "LicenseBinding entries cannot be deleted; relicense via update (opening-only)."
+              .to_string(),
+          )),
           _ => Ok(ValidateCallbackResult::Valid),
         }
       }
@@ -939,4 +1004,138 @@ fn validate_update_governance_rule(
 ) -> ExternResult<ValidateCallbackResult> {
   // Same Hard constraint checks as create — Soft remains unsurfaced at integrity layer.
   validate_create_governance_rule(rule, _author)
+}
+
+/// Reads the (immutable) NDO genesis record and returns a classification ctx.
+/// `property_regime`, `resource_nature`, and `rivalry_override` are immutable on
+/// NondominiumIdentity, so the genesis record reached through the stable Layer 0
+/// hash is authoritative — no update-chain walk needed.
+fn ndo_classification_for_license(
+  ndo_identity_hash: &ActionHash,
+) -> ExternResult<nondominium_shared::constraints::ResourceClassification> {
+  let ndo_record = must_get_valid_record(ndo_identity_hash.clone())?;
+  let ndi: NondominiumIdentity = ndo_record
+    .entry()
+    .to_app_option()
+    .map_err(|e| {
+      wasm_error!(WasmErrorInner::Guest(format!(
+        "Failed to deserialize NondominiumIdentity referenced by LicenseBinding: {:?}",
+        e
+      )))
+    })?
+    .ok_or(wasm_error!(WasmErrorInner::Guest(
+      "LicenseBinding.ndo_identity_hash does not reference a NondominiumIdentity".to_string()
+    )))?;
+  Ok(nondominium_shared::constraints::ResourceClassification {
+    resource_nature: ndi.resource_nature,
+    property_regime: ndi.property_regime,
+    lifecycle_stage: None,
+    rivalry_override: ndi.rivalry_override,
+  })
+}
+
+// REQ-OVN-L-01: a license binds a Digital/Hybrid NDO and must cohere with its
+// (immutable) property_regime. Hard coherence violations block the binding.
+fn validate_create_license_binding(
+  binding: &LicenseBinding,
+  author: &AgentPubKey,
+) -> ExternResult<ValidateCallbackResult> {
+  use nondominium_shared::constraints::{check_license_coherence, hard_violation_message,
+    has_hard_violation};
+
+  if *author != binding.bound_by {
+    return Ok(ValidateCallbackResult::Invalid(
+      "LicenseBinding.bound_by must be the action author".to_string(),
+    ));
+  }
+  if binding.license_id.trim().is_empty() {
+    return Ok(ValidateCallbackResult::Invalid(
+      "LicenseBinding.license_id cannot be empty".to_string(),
+    ));
+  }
+
+  let ctx = ndo_classification_for_license(&binding.ndo_identity_hash)?;
+  let violations = check_license_coherence(&ctx, &binding.kind);
+  if has_hard_violation(&violations) {
+    return Ok(ValidateCallbackResult::Invalid(hard_violation_message(
+      &violations,
+    )));
+  }
+  Ok(ValidateCallbackResult::Valid)
+}
+
+// REQ-OVN-L-06: anti-enclosure relicensing ratchet.
+//   * ndo_identity_hash / bound_by are immutable.
+//   * An irrevocable (OVN) binding, and any binding on a Nondominium NDO, is frozen.
+//   * A license may only move to an EQUAL or MORE open kind (higher openness_rank);
+//     closing (toward enclosure) is forbidden. `Custom` has no rank, so changing
+//     to/from a `Custom` kind is rejected here — governance must decide, not integrity.
+//   * The new kind must still cohere with the NDO classification (same Hard rules).
+fn validate_update_license_binding(
+  author: &AgentPubKey,
+  original: &LicenseBinding,
+  new_entry: &LicenseBinding,
+) -> ExternResult<ValidateCallbackResult> {
+  use nondominium_shared::constraints::{check_license_coherence, hard_violation_message,
+    has_hard_violation};
+
+  if *author != original.bound_by {
+    return Ok(ValidateCallbackResult::Invalid(
+      "Only the agent who bound the license may relicense it".to_string(),
+    ));
+  }
+  if new_entry.ndo_identity_hash != original.ndo_identity_hash {
+    return Ok(ValidateCallbackResult::Invalid(
+      "LicenseBinding.ndo_identity_hash is immutable".to_string(),
+    ));
+  }
+  if new_entry.bound_by != original.bound_by {
+    return Ok(ValidateCallbackResult::Invalid(
+      "LicenseBinding.bound_by is immutable".to_string(),
+    ));
+  }
+
+  // Frozen bindings: OVN (irrevocable terms) and anything on a Nondominium NDO.
+  if original.kind.is_irrevocable() {
+    return Ok(ValidateCallbackResult::Invalid(
+      "This license is irrevocable and cannot be changed (REQ-OVN-L-06).".to_string(),
+    ));
+  }
+  let ctx = ndo_classification_for_license(&new_entry.ndo_identity_hash)?;
+  if ctx.property_regime == PropertyRegime::Nondominium {
+    return Ok(ValidateCallbackResult::Invalid(
+      "A Nondominium NDO's license is frozen; it cannot be relicensed.".to_string(),
+    ));
+  }
+
+  // Anti-enclosure ratchet: opening-only.
+  if new_entry.kind != original.kind {
+    match (original.kind.openness_rank(), new_entry.kind.openness_rank()) {
+      (Some(old_rank), Some(new_rank)) => {
+        if new_rank < old_rank {
+          return Ok(ValidateCallbackResult::Invalid(format!(
+            "Relicensing is opening-only: cannot move from {:?} to the more enclosed {:?} \
+             (REQ-OVN-L-06).",
+            original.kind, new_entry.kind
+          )));
+        }
+      }
+      _ => {
+        return Ok(ValidateCallbackResult::Invalid(
+          "Relicensing to or from a Custom license cannot be auto-validated; \
+           it must be handled through governance, not an integrity update."
+            .to_string(),
+        ));
+      }
+    }
+  }
+
+  // New kind must still cohere with the NDO classification.
+  let violations = check_license_coherence(&ctx, &new_entry.kind);
+  if has_hard_violation(&violations) {
+    return Ok(ValidateCallbackResult::Invalid(hard_violation_message(
+      &violations,
+    )));
+  }
+  Ok(ValidateCallbackResult::Valid)
 }

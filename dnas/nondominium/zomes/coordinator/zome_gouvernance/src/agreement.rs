@@ -28,6 +28,14 @@ pub fn create_agreement(input: CreateAgreementInput) -> ExternResult<ActionHash>
 
   let now = sys_time()?;
 
+  // ── Phase B seam: ProtocolBraClause (REQ-OVN-PROTO-04, REQ-OVN-L-09) ────────
+  // Every NDO Agreement MUST include a non-removable protocol BRA clause: the
+  // bootstrap protocol Nondominium NDO participates in the governed Layer 1 pool
+  // as a normal first-layer dependency (no privileged fixed trickle). When the
+  // typed clause lands, enforce here before commit:
+  //   ensure_protocol_bra_clause(&input.clauses)?; // reject if missing/removed
+  // and fire it on BenefitReceipt (see benefit_receipt.rs Phase B seam).
+
   let agreement = Agreement {
     ndo_identity_hash: input.ndo_identity_hash.clone(),
     version: 1,

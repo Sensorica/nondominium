@@ -198,6 +198,20 @@ pub fn create_ndo(input: NdoInput) -> ExternResult<NdoOutput> {
     (),
   )?;
 
+  // ── Phase B seam: universal protocol dependency (REQ-OVN-PROTO-03) ──────────
+  // Every NDO must HardLink the bootstrap protocol Nondominium NDO as a
+  // non-removable first-layer dependency (REQ-OVN-PROTO-01 bootstrap; PROTO-02
+  // group anchor; PROTO-03 mandatory link). The link type and the optional
+  // (fulfillment-free) create path already exist:
+  //   NdoLinkType::ProtocolDependency + create_ndo_hard_link(.. fulfillment_hash: None)
+  // To wire this here:
+  //   1. Resolve the protocol NDO identity hash (from a Group anchor or DNA property).
+  //   2. Cross-zome call zome_gouvernance::create_ndo_hard_link with
+  //      from = action_hash, to = protocol NDO, link_type = ProtocolDependency.
+  // Deferred until the bootstrap protocol NDO exists (REQ-OVN-PROTO-01).
+  // let protocol_ndo = resolve_protocol_ndo_identity()?; // TODO(REQ-OVN-PROTO-01)
+  // create_protocol_dependency_link(&action_hash, &protocol_ndo)?; // TODO(REQ-OVN-PROTO-03)
+
   Ok(NdoOutput { action_hash, entry })
 }
 

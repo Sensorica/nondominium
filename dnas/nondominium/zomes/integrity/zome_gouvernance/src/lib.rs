@@ -5,8 +5,8 @@ use hdi::prelude::*;
 // nondominium_shared::types so coordinator zomes and Sweettest test crates can import
 // them directly without WASM-crate dependency constraints.
 pub use nondominium_shared::types::{
-  BeneficiaryRef, BenefitClause, BenefitType, LifecycleStage, Measure, NdoLinkType, PropertyRegime,
-  ResourceNature, Rivalry, VfAction,
+  BeneficiaryRef, BenefitClause, BenefitRecipient, BenefitType, LegalStewardRef, LifecycleStage,
+  Measure, NdoLinkType, PropertyRegime, ResourceNature, Rivalry, SettlementDestination, VfAction,
 };
 
 pub mod ppr;
@@ -115,8 +115,12 @@ pub struct NdoHardLink {
   pub to_ndo_dna_hash: DnaHash,
   pub to_ndo_identity_hash: ActionHash,
   pub link_type: NdoLinkType,
-  pub fulfillment_hash: ActionHash, // EconomicEvent backing this link
-  pub created_by: AgentPubKey,      // must equal action.author
+  // EconomicEvent backing this link. REQUIRED for lineage/composition links
+  // (Component/DerivedFrom/Supersedes); None for dependency links created at
+  // NDO-create time (ProtocolDependency/FirstLayerDependency — REQ-OVN-L-08,
+  // REQ-OVN-PROTO-03). Enforced by `link_type.requires_fulfillment()`.
+  pub fulfillment_hash: Option<ActionHash>,
+  pub created_by: AgentPubKey, // must equal action.author
   pub created_at: Timestamp,
 }
 
@@ -154,6 +158,53 @@ pub struct Agreement {
 // BenefitClause, BeneficiaryRef, BenefitType are re-exported from nondominium_shared::types
 // (see the `pub use` at the top of this file).
 
+// ─── OVN License software-module entries (REQ-OVN-L-06/07, REQ-OVN-PROTO-05) ──
+
+/// Commons Stewardship Grant (REQ-OVN-L-06). Signed when an improvement is accepted
+/// into a covered NDO (Commons / Nondominium). It records *stewardship standing*,
+/// NOT private copyright co-ownership — the latter would be an enclosure vector and
+/// is intentionally not representable. Permanent and undeletable (anti-enclosure).
+#[hdk_entry_helper]
+#[derive(Clone, PartialEq)]
+pub struct CommonsStewardshipGrant {
+  pub ndo_identity_hash: ActionHash,
+  pub contribution_hashes: Vec<ActionHash>,
+  pub author: AgentPubKey, // contributor whose work is being granted into the commons
+  pub grant_terms_hash: String, // hash of the grant terms text/version
+  pub legal_steward: LegalStewardRef,
+  pub settlement_destination: SettlementDestination,
+  pub signed_at: Timestamp,
+}
+
+/// Legal steward role for a covered NDO (REQ-OVN-L-07). Separable capacities:
+/// initiate / hold standing / receive funds. Re-designable (updatable).
+#[hdk_entry_helper]
+#[derive(Clone, PartialEq)]
+pub struct LegalStewardRole {
+  pub ndo_identity_hash: ActionHash,
+  pub stewards: LegalStewardRef,
+  pub can_initiate: bool,
+  pub can_hold_standing: bool,
+  pub receive_funds_destination: SettlementDestination,
+  pub designated_by: AgentPubKey,
+  pub designated_at: Timestamp,
+}
+
+/// Benefit receipt (REQ-OVN-PROTO-05). Recording a currency inflow to a Group or
+/// NDO is the trigger point for the dual-level BRA / Layer 1 pool. The actual
+/// redistribution (pool hops) is a Phase B seam — see `benefit_receipt.rs`.
+/// Permanent and undeletable (audit trail).
+#[hdk_entry_helper]
+#[derive(Clone, PartialEq)]
+pub struct BenefitReceipt {
+  pub recipient: BenefitRecipient,
+  pub amount: f64,
+  pub currency: String,
+  pub received_at: Timestamp,
+  pub source_event: Option<ActionHash>,
+  pub recorded_by: AgentPubKey,
+}
+
 #[hdk_entry_types]
 #[unit_enum(UnitEntryTypes)]
 #[derive(Serialize, Deserialize, SerializedBytes)]
@@ -169,6 +220,10 @@ pub enum EntryTypes {
   NdoHardLink(NdoHardLink),
   Contribution(Contribution),
   Agreement(Agreement),
+  // OVN License software module (REQ-OVN-L-06/07, REQ-OVN-PROTO-05)
+  CommonsStewardshipGrant(CommonsStewardshipGrant),
+  LegalStewardRole(LegalStewardRole),
+  BenefitReceipt(BenefitReceipt),
 }
 
 #[hdk_link_types]
@@ -199,6 +254,13 @@ pub enum LinkTypes {
   // CommitmentAnchor) list every commitment attached to an NDO without
   // scanning `AllCommitments` across the whole network.
   NdoToCommitments,       // ndo_identity_hash -> Commitment
+  // OVN License software module (REQ-OVN-L-06/07, REQ-OVN-PROTO-05)
+  NdoToStewardshipGrant,  // ndo_identity_hash -> CommonsStewardshipGrant
+  AgentToStewardshipGrant, // author AgentPubKey -> CommonsStewardshipGrant
+  NdoToLegalSteward,      // ndo_identity_hash -> LegalStewardRole (latest)
+  LegalStewardUpdates,    // LegalStewardRole -> LegalStewardRole (re-designation chain)
+  NdoToBenefitReceipt,    // ndo_identity_hash -> BenefitReceipt
+  GroupToBenefitReceipt,  // group hash -> BenefitReceipt
 }
 
 #[hdk_extern]
@@ -238,6 +300,15 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
         EntryTypes::Commitment(commitment) => {
           return validate_create_commitment(&commitment, action.author());
         }
+        EntryTypes::CommonsStewardshipGrant(g) => {
+          return validate_create_commons_stewardship_grant(&g, action.author());
+        }
+        EntryTypes::LegalStewardRole(r) => {
+          return validate_create_legal_steward_role(&r, action.author());
+        }
+        EntryTypes::BenefitReceipt(b) => {
+          return validate_create_benefit_receipt(&b, action.author());
+        }
         _ => {}
       },
       OpEntry::UpdateEntry { app_entry, .. } => match app_entry {
@@ -251,6 +322,22 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
           // Validate only the content; the StoreRecord arm enforces version monotonicity
           // and ndo_identity_hash immutability.
           return validate_agreement_content(&a);
+        }
+        EntryTypes::CommonsStewardshipGrant(_) => {
+          return Ok(ValidateCallbackResult::Invalid(
+            "CommonsStewardshipGrant entries are permanent and cannot be updated (anti-enclosure)"
+              .to_string(),
+          ));
+        }
+        EntryTypes::BenefitReceipt(_) => {
+          return Ok(ValidateCallbackResult::Invalid(
+            "BenefitReceipt entries are immutable audit records and cannot be updated".to_string(),
+          ));
+        }
+        EntryTypes::LegalStewardRole(r) => {
+          // Re-designation is allowed; content is re-validated. The StoreRecord arm
+          // enforces ndo_identity_hash immutability across the update chain.
+          return validate_legal_steward_role_content(&r);
         }
         _ => {}
       },
@@ -293,10 +380,48 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
               "Agreement entries cannot be deleted; supersede via versioned update".to_string(),
             ));
           }
+          Some(EntryTypes::CommonsStewardshipGrant(_)) => {
+            return Ok(ValidateCallbackResult::Invalid(
+              "CommonsStewardshipGrant entries are permanent and cannot be deleted (anti-enclosure)"
+                .to_string(),
+            ));
+          }
+          Some(EntryTypes::BenefitReceipt(_)) => {
+            return Ok(ValidateCallbackResult::Invalid(
+              "BenefitReceipt entries are permanent audit records and cannot be deleted".to_string(),
+            ));
+          }
           _ => {}
         }
       }
       OpRecord::UpdateEntry { app_entry, action, .. } => {
+        if let EntryTypes::LegalStewardRole(ref updated) = app_entry {
+          let original_record = must_get_valid_record(action.original_action_address.clone())?;
+          let creation_action: TypedAction<EntryCreationData> =
+            match original_record.action().clone().try_into() {
+              Ok(a) => a,
+              Err(_) => return Ok(ValidateCallbackResult::Valid),
+            };
+          let app_entry_type = match creation_action.entry_type() {
+            EntryType::App(t) => t,
+            _ => return Ok(ValidateCallbackResult::Valid),
+          };
+          let entry = match original_record.entry().as_option() {
+            Some(e) => e,
+            None => return Ok(ValidateCallbackResult::Valid),
+          };
+          if let Some(EntryTypes::LegalStewardRole(original)) = EntryTypes::deserialize_from_type(
+            *app_entry_type.zome_index,
+            app_entry_type.entry_index,
+            entry,
+          )? {
+            if updated.ndo_identity_hash != original.ndo_identity_hash {
+              return Ok(ValidateCallbackResult::Invalid(
+                "ndo_identity_hash is immutable on LegalStewardRole".to_string(),
+              ));
+            }
+          }
+        }
         if let EntryTypes::Agreement(updated) = app_entry {
           let original_record = must_get_valid_record(action.original_action_address.clone())?;
           let creation_action: TypedAction<EntryCreationData> =
@@ -345,6 +470,22 @@ fn validate_create_ndo_hard_link(
     return Ok(ValidateCallbackResult::Invalid(
       "created_by must equal action.author".to_string(),
     ));
+  }
+  // Lineage/composition links must carry a backing EconomicEvent; dependency
+  // links (ProtocolDependency/FirstLayerDependency) are created at NDO-create
+  // time and must not (REQ-OVN-L-08, REQ-OVN-PROTO-03).
+  if link.link_type.requires_fulfillment() {
+    if link.fulfillment_hash.is_none() {
+      return Ok(ValidateCallbackResult::Invalid(format!(
+        "{} hard link requires a backing fulfillment_hash",
+        link.link_type
+      )));
+    }
+  } else if link.fulfillment_hash.is_some() {
+    return Ok(ValidateCallbackResult::Invalid(format!(
+      "{} hard link must not carry a fulfillment_hash",
+      link.link_type
+    )));
   }
   Ok(ValidateCallbackResult::Valid)
 }
@@ -408,6 +549,89 @@ fn validate_create_agreement(a: Agreement, action: TypedAction<CreateData>) -> E
     ));
   }
   validate_agreement_content(&a)
+}
+
+// ─── OVN License software-module validators (REQ-OVN-L-06/07, REQ-OVN-PROTO-05) ─
+
+fn validate_create_commons_stewardship_grant(
+  g: &CommonsStewardshipGrant,
+  author: &AgentPubKey,
+) -> ExternResult<ValidateCallbackResult> {
+  if g.author != *author {
+    return Ok(ValidateCallbackResult::Invalid(
+      "author must equal action.author".to_string(),
+    ));
+  }
+  if g.grant_terms_hash.trim().is_empty() {
+    return Ok(ValidateCallbackResult::Invalid(
+      "grant_terms_hash cannot be empty".to_string(),
+    ));
+  }
+  if g.contribution_hashes.is_empty() {
+    return Ok(ValidateCallbackResult::Invalid(
+      "contribution_hashes must reference at least one accepted contribution".to_string(),
+    ));
+  }
+  // REQ-OVN-L-06: a commons stewardship grant only applies to covered NDOs
+  // (Commons / Nondominium). A Private-regime NDO cannot receive a commons grant,
+  // and LegalStewardRef cannot express private ownership of a Nondominium NDO —
+  // so private copyright co-ownership is not representable as the standing mechanism.
+  let ndi = fetch_ndo_classification(&g.ndo_identity_hash)?;
+  match ndi.property_regime {
+    PropertyRegime::Commons | PropertyRegime::Nondominium => {}
+    _ => {
+      return Ok(ValidateCallbackResult::Invalid(
+        "CommonsStewardshipGrant requires a Commons or Nondominium NDO (no private ownership)"
+          .to_string(),
+      ))
+    }
+  }
+  Ok(ValidateCallbackResult::Valid)
+}
+
+fn validate_legal_steward_role_content(
+  r: &LegalStewardRole,
+) -> ExternResult<ValidateCallbackResult> {
+  if !(r.can_initiate || r.can_hold_standing) {
+    return Ok(ValidateCallbackResult::Invalid(
+      "LegalStewardRole must grant at least one of can_initiate / can_hold_standing".to_string(),
+    ));
+  }
+  Ok(ValidateCallbackResult::Valid)
+}
+
+fn validate_create_legal_steward_role(
+  r: &LegalStewardRole,
+  author: &AgentPubKey,
+) -> ExternResult<ValidateCallbackResult> {
+  if r.designated_by != *author {
+    return Ok(ValidateCallbackResult::Invalid(
+      "designated_by must equal action.author".to_string(),
+    ));
+  }
+  validate_legal_steward_role_content(r)
+}
+
+fn validate_create_benefit_receipt(
+  b: &BenefitReceipt,
+  author: &AgentPubKey,
+) -> ExternResult<ValidateCallbackResult> {
+  if b.recorded_by != *author {
+    return Ok(ValidateCallbackResult::Invalid(
+      "recorded_by must equal action.author".to_string(),
+    ));
+  }
+  if !(b.amount > 0.0) {
+    return Ok(ValidateCallbackResult::Invalid(
+      "amount must be positive".to_string(),
+    ));
+  }
+  if b.currency.trim().is_empty() {
+    return Ok(ValidateCallbackResult::Invalid(
+      "currency cannot be empty".to_string(),
+    ));
+  }
+  Ok(ValidateCallbackResult::Valid)
 }
 
 /// Validate a Private Participation Claim entry

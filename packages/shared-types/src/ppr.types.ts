@@ -34,7 +34,10 @@ export type ParticipationClaimType =
   
   // Resource End-of-Life Management  
   | "EndOfLifeDeclaration"             // Declaring agent receives this for end-of-life declaration
-  | "EndOfLifeValidation";             // Expert validator receives this for end-of-life validation
+  | "EndOfLifeValidation"              // Expert validator receives this for end-of-life validation
+
+  // OVN License / commons stewardship (REQ-OVN-L-06)
+  | "CommonsStewardshipGrant";         // Author receives this when signing a CommonsStewardshipGrant
 
 // Legacy compatibility types for existing tests
 export type LegacyParticipationClaimType =
@@ -164,6 +167,8 @@ export interface ReputationSummary {
   service_claims: number;
   governance_claims: number;
   end_of_life_claims: number;
+  /** OVN License commons stewardship grants (REQ-OVN-L-06) */
+  stewardship_grant_claims: number;
   
   /** Time period this summary covers */
   period_start: Timestamp;
