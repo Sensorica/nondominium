@@ -358,6 +358,26 @@ pub enum NdoLinkType {
   Component,
   DerivedFrom,
   Supersedes,
+  /// Mandatory dependency on the bootstrap protocol Nondominium NDO
+  /// (REQ-OVN-PROTO-03). Every NDO HardLinks the protocol NDO as a
+  /// non-removable first-layer dependency. Created at NDO-create time, so it
+  /// carries no backing `fulfillment_hash` (see `NdoHardLink`).
+  ProtocolDependency,
+  /// A general first-layer dependency on another NDO (REQ-OVN-L-08). Fires the
+  /// Layer 1 pool on BenefitReceipt alongside the protocol NDO, on equal terms.
+  FirstLayerDependency,
+}
+
+impl NdoLinkType {
+  /// Lineage/composition links are peer-validated and MUST carry a backing
+  /// `fulfillment_hash` (EconomicEvent). Dependency links are created at
+  /// NDO-create time and do not require one (REQ-OVN-L-08, REQ-OVN-PROTO-03).
+  pub fn requires_fulfillment(&self) -> bool {
+    matches!(
+      self,
+      NdoLinkType::Component | NdoLinkType::DerivedFrom | NdoLinkType::Supersedes
+    )
+  }
 }
 
 impl std::fmt::Display for NdoLinkType {
@@ -366,9 +386,118 @@ impl std::fmt::Display for NdoLinkType {
       NdoLinkType::Component => "component",
       NdoLinkType::DerivedFrom => "derived_from",
       NdoLinkType::Supersedes => "supersedes",
+      NdoLinkType::ProtocolDependency => "protocol_dependency",
+      NdoLinkType::FirstLayerDependency => "first_layer_dependency",
     };
     write!(f, "{}", s)
   }
+}
+
+// ─── License model (general, first-class; OVN License is one variant) ─────────
+//
+// A license is attachable to any Digital (or Hybrid) NDO and is related to the
+// NDO's `property_regime` (see `constraints::check_license_coherence`). OVN
+// License is one `LicenseKind` — the model is deliberately general so copyleft,
+// permissive, proprietary, and the Peer Production License are first-class too.
+//
+// Relicensing is an anti-enclosure ratchet: a binding may only move to an equal
+// or MORE open license (higher `openness_rank`), never toward enclosure, and an
+// `OvnLicense` / `Nondominium` binding is frozen entirely (REQ-OVN-L-06). The
+// ratchet is enforced in `zome_resource` integrity (`validate_update_license_binding`).
+
+/// Kind of license bound to an NDO. OVN License (REQ-OVN-L-01) is one variant.
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+pub enum LicenseKind {
+  /// OVN License software module — SPDX `LicenseRef-OVN-0.1` (REQ-OVN-L-01).
+  /// Requires `Commons` or `Nondominium`; irrevocable once bound (REQ-OVN-L-06).
+  OvnLicense,
+  /// Peer Production License (copyfarleft reciprocity).
+  PeerProductionLicense,
+  /// Copyleft family (GPL / AGPL / CC-BY-SA).
+  Copyleft,
+  /// Permissive family (MIT / Apache / BSD).
+  Permissive,
+  /// All-rights-reserved / proprietary copyright.
+  Proprietary,
+  /// Any other named license.
+  Custom(String),
+}
+
+impl LicenseKind {
+  /// Anti-enclosure openness ladder. Higher = more open / less enclosable.
+  /// `Custom` is deliberately incomparable (returns `None`): a `Custom` binding
+  /// may not ratchet to/from a ranked kind automatically — governance decides.
+  pub fn openness_rank(&self) -> Option<u8> {
+    match self {
+      LicenseKind::Proprietary => Some(0),
+      LicenseKind::Permissive => Some(1),
+      LicenseKind::Copyleft => Some(2),
+      LicenseKind::PeerProductionLicense => Some(3),
+      LicenseKind::OvnLicense => Some(4),
+      LicenseKind::Custom(_) => None,
+    }
+  }
+
+  /// Irrevocable licenses cannot be changed once bound (OVN terms, REQ-OVN-L-06).
+  pub fn is_irrevocable(&self) -> bool {
+    matches!(self, LicenseKind::OvnLicense)
+  }
+
+  /// Canonical SPDX short identifier when one is defined for this kind.
+  pub fn spdx_default(&self) -> Option<&'static str> {
+    match self {
+      // Custom `LicenseRef`, not an SPDX-listed / OSI-approved id (REQ-OVN-L-01).
+      LicenseKind::OvnLicense => Some("LicenseRef-OVN-0.1"),
+      LicenseKind::PeerProductionLicense => Some("LicenseRef-PPL"),
+      _ => None,
+    }
+  }
+}
+
+// ─── OVN legal steward / settlement (REQ-OVN-L-07, REQ-OVN-PROTO-10) ──────────
+//
+// Nondominium-compatible legal standing: a steward holds *representation*, not
+// private copyright co-ownership (which would be an enclosure vector). Capacities
+// are separable — initiate, hold standing, receive funds (REQ-OVN-L-07).
+
+/// Where benefit / settlement funds for an NDO or grant are directed.
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+pub enum SettlementDestination {
+  /// An agent wallet (the AgentPubKey is the settlement key).
+  Agent(AgentPubKey),
+  /// An NDO treasury addressed by its Layer 0 identity hash (REQ-OVN-PROTO-08).
+  NdoTreasury(ActionHash),
+  /// External / off-chain account reference (e.g. a Unyt account id). Opaque.
+  External(String),
+}
+
+/// Who received an inflow that may fire a Benefit Redistribution Algorithm
+/// (REQ-OVN-PROTO-05, dual-level BRA REQ-OVN-L-09). Group context vs NDO identity.
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+pub enum BenefitRecipient {
+  /// An NDO addressed by its Layer 0 identity hash.
+  Ndo(ActionHash),
+  /// A Group context (GroupProfile action hash on the group cell).
+  Group(ActionHash),
+}
+
+/// Who legally stands for a covered NDO (REQ-OVN-L-07).
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+pub enum LegalStewardRef {
+  /// A custodian organization, optionally with a signing agent key.
+  Custodian {
+    org_name: String,
+    agent: Option<AgentPubKey>,
+  },
+  /// A single named representative agent.
+  NamedRepresentative(AgentPubKey),
+  /// Custodian org + a named representative (spec `Dual`, flattened to avoid
+  /// a recursive `Box<LegalStewardRef>` inside an integrity entry).
+  Dual {
+    custodian_org: String,
+    custodian_agent: Option<AgentPubKey>,
+    representative: AgentPubKey,
+  },
 }
 
 // ─── Benefit redistribution types ────────────────────────────────────────────

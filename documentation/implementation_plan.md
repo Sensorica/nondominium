@@ -62,6 +62,7 @@ This index is the entry point for phased delivery. **Current implementation base
 |--------|------|
 | [lobby-dna.md](requirements/lobby-dna.md) | Multi-network federation — Lobby / Group / NDO DNA extensions (REQ-LOBBY-*, REQ-GROUP-*, REQ-NDO-EXT-*) |
 | [requirements/agent.md](requirements/agent.md) | Agent ontology — roles, affiliation, `AgentContext` (post-MVP); background for governance participation and process access |
+| [post-mvp/ovn-license-integration.md](requirements/post-mvp/ovn-license-integration.md) | OVN License software module (REQ-OVN-L/N), protocol sustainability overlay (REQ-OVN-PROTO/ASSET), hardware module deferred (REQ-OVN-HW) — see §12.8 |
 
 ### 1.2 Status synchronization convention
 
@@ -932,8 +933,32 @@ Black-box stance: govern observable boundary signals and `SourceRegimeState` tra
 - Seven-regime `PropertyRegime` UI parity ✅ (Source variant still needs `Nondominium` / `CommonPool` when profile on)
 - **Explicit non-dependency:** Project NDO track, resource mutualisation, and MVP UI completion do **not** require Source phases A–E
 
+### 12.8 OVN License + protocol sustainability
+
+Requirements: [ovn-license-integration.md](requirements/post-mvp/ovn-license-integration.md) (REQ-OVN-L/N/PROTO/ASSET; REQ-OVN-HW reserved)  
+PRD summary: [requirements.md §4.7](requirements/requirements.md)  
+Specs: [specifications.md §8](specifications/specifications.md)  
+Lobby hooks: [lobby-dna.md](requirements/lobby-dna.md) REQ-GROUP-17 (revised), REQ-NDO-EXT-17–19  
+Settlement: [unyt-integration.md](requirements/post-mvp/unyt-integration.md)
+
+**Binding model reminder:** general first-class `LicenseBinding` on any Digital/Hybrid NDO (`LicenseKind`: OvnLicense | PeerProductionLicense | Copyleft | Permissive | Proprietary | Custom); OVN software module binds Digital + Commons/Nondominium **software** NDOs (SPDX `LicenseRef-OVN-0.1`) and is irrevocable; anti-enclosure relicensing ratchet is opening-only (`openness_rank`); protocol overlay = mandatory HardLink to the bootstrap Nondominium NDO plus a Layer 1 pool share ranked like any other dependency — **not** a fixed 0.0001% trickle — for **all** NDOs; physical instances not copyright-licensed under the software module; **hardware-design module deferred**.
+
+- [x] **Phase A — Spec/data (Layer 0 securing):** generalized `LicenseBinding` + `LicenseKind` (incl. `spdx_id`, coherence constraints, opening-only ratchet / OVN freeze); `CommonsStewardshipGrant` + `ParticipationClaimType::CommonsStewardshipGrant` PPR; `LegalStewardRole` + `LegalStewardRef` + `SettlementDestination`; `BenefitReceipt` entry + record path (BRA/pool fire = Phase B seam); `export_ovn_evidence_package` (enforceability unverified); `NdoLinkType::ProtocolDependency` / `FirstLayerDependency` with optional `fulfillment_hash`; Sweettest coverage for bind / nature-regime rejection / opening / closing / irrevocable (`REQ-OVN-L-01/06/07/08/12`, `REQ-OVN-PROTO-05/10`, `REQ-OVN-LEGAL-01`)
+- [ ] **Phase B — Protocol NDO:** bootstrap Nondominium NDO at live; anchor in every Group; HardLink-on-NDO-create; BRA template with a non-removable protocol-NDO dependency inside the Layer 1 pool (`REQ-OVN-PROTO-01–04`, `REQ-OVN-POOL-*`, `REQ-NDO-EXT-17–19`) — seams already commented in `ndo_identity.rs` / `agreement.rs` / `group_profile.rs` / `ovn_layer12_seams.rs` (PARAM-01..08 verbatim)
+- [ ] **Phase C — Canonical asset store:** single package/repo via DigitalAsset / CapabilitySlot for software-module NDOs (`REQ-OVN-ASSET-01/02`); **versioning DAG = future reminder** (`REQ-OVN-ASSET-03`, [ndo-versioning.md](requirements/post-mvp/ndo-versioning.md))
+- [ ] **Phase D — Settlement:** Unyt automation and/or Custodian fiat mandate on BenefitReceipt; dual-level Group→NDO BRA (`REQ-OVN-L-09`, `REQ-OVN-N-01`, revised `REQ-GROUP-17`); wire `REQ-NDO-EXT-15` cascade with the Layer 1 pool
+- [ ] **Phase E — External use:** registration/attestation portal (`REQ-OVN-L-10`, `REQ-OVN-N-04`); sector-blind fees for organizational use outside P2P, including non-transactional internal deployment; carve-outs only for research, education, and personal use by a natural person; de minimis (PARAM-07) and 30-day cure (PARAM-08); LicensePayment ≠ Contribution (`REQ-OVN-PROTO-06/07`)
+- [ ] **Phase F — Evidence / forks:** counsel-ready export sized for the minimum fork kit (`REQ-OVN-L-12`) ✅ aggregator landed in Phase A; remaining: fork inheritance tooling (license file, canonical identity, upstream link, generated contribution record) (`REQ-OVN-L-11`)
+- [ ] **Phase G — Capability funding:** fund CapabilitySlot tools from protocol-NDO treasury under protocol-NDO governance (`REQ-OVN-PROTO-08/09`)
+- [ ] **Phase H — Deferred hardware module:** await finalized Drive OVN License **hardware** draft; allocate `REQ-OVN-HW-*`; do **not** invent terms in this pass (`REQ-OVN-HW-00`)
+
+**Dependencies:** Unyt §12.2 (monetary clauses); Governance-as-Operator Request→Evaluate→Apply; Layer 1 DigitalAsset / CapabilitySlot (`REQ-NDO-L1-06`); federation HardLink/Agreement substrate ✅ (#103).
+
+**Non-goals this track:** LICENSE.md swap before Drive freeze; claiming Canadian courtroom standing without counsel.
+
 ---
 
 ## 13. Open questions / research
 
 - **Coordination economics:** How do the NDO model and the nondominium hApp mitigate coordination costs, communication overhead, and free-rider dynamics? See design rationale in [ndo_prima_materia.md §2](requirements/ndo_prima_materia.md) (complexity economics, pay-as-you-grow layers) and COP/testing notes in §3.
+- **OVN License hardware module:** When the Drive hardware-design license draft freezes, how should hardware-design NDOs bind without conflating them with the software module or Physical instances?

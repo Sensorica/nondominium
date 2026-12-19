@@ -4,6 +4,8 @@
 
 The nondominium system must provide **cryptographic proof** that downloaded resource data is identical to the original data uploaded to the Holochain DHT. This ensures trust in resource exchange and prevents unauthorized modifications during storage and transmission.
 
+**Cross-ref — OVN canonical package:** Software-module OVN-licensed NDOs treat the Layer-1 DigitalAsset / package store as the community’s canonical download/trust root (`REQ-OVN-ASSET-01`, `ovn-license-integration.md`). Integrity manifests (this document) make that trust cryptographically cheap to verify (`REQ-OVN-N-02`). Version DAG remains deferred (`REQ-OVN-ASSET-03`).
+
 ## Core Requirements
 
 ### R1: Cryptographic Integrity Verification

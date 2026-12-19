@@ -51,11 +51,12 @@ Optional, pay-as-you-grow integrations and application profiles (communities may
 | Integration | Role | Normative detail | Design stub |
 |-------------|------|------------------|-------------|
 | **Lobby DNA** | Multi-network federation: entry point (Lobby DHT) + per-group coordination (Group DHT) + NDO-to-NDO hard links, Contributions, Smart Agreements; dual deployment (standalone + Moss applet); group model by deployment mode, work contexts, sovereignty levels | REQ-LOBBY-*, REQ-GROUP-*, REQ-WC-*, REQ-SOV-*, REQ-FED-*, REQ-NDO-EXT-* | [lobby-dna.md](lobby-dna.md) / [lobby-architecture.md](../specifications/lobby-architecture.md) |
-| **Unyt** | Economic settlement (Smart Agreements, RAVE proofs, PPR↔RAVE provenance) | `ndo_prima_materia.md` §6.6, §11.5; REQ-NDO-CS-07–CS-11 | [unyt-integration.md](post-mvp/unyt-integration.md) |
+| **Unyt** | Economic settlement (Smart Agreements, RAVE proofs, PPR↔RAVE provenance); fires BRA / Layer 1 pool on BenefitReceipt | `ndo_prima_materia.md` §6.6, §11.5; REQ-NDO-CS-07–CS-11; REQ-OVN-PROTO-*, REQ-OVN-POOL-*, REQ-OVN-L-09 | [unyt-integration.md](post-mvp/unyt-integration.md) |
 | **Flowsta** | Cross-app identity (Vault `IsSamePersonEntry`, `FlowstaIdentity` slot, DID, recovery); Tier 1 (Phase 1) vs Tier 2 (Phase 3) | `ndo_prima_materia.md` §6.5–6.7, §11.6; REQ-NDO-CS-12–CS-15; REQ-NDO-AGENT-07–08 | [flowsta-integration.md](post-mvp/flowsta-integration.md) |
+| **OVN License** | Software-module license binding for Digital Commons/Nondominium software NDOs (R1–R12); protocol sustainability via universal-dependency architecture (HardLink + Layer 1 pool; `REQ-OVN-POOL-*`); Layer 2 stigmergic intents (`REQ-OVN-INTENT-*`); hardware module deferred | REQ-OVN-L-*, REQ-OVN-N-*, REQ-OVN-PROTO-*, REQ-OVN-POOL-*, REQ-OVN-INTENT-*, REQ-OVN-PLACEHOLDER-*, REQ-OVN-ASSET-*; REQ-OVN-HW-* reserved (§4.7) | [ovn-license-integration.md](post-mvp/ovn-license-integration.md) |
 | **Source-NDO application profile** | Optional third primitive for applications governing generative ecological or knowledge systems. Not activated for ordinary Project NDOs (e.g. open-hardware design) or mature-resource mutualisation (e.g. sharing a 3D printer) unless the application explicitly needs to govern a generative Source and its boundary effects. | REQ-SOURCE-APP-*, REQ-SOURCE-ONT-*, REQ-SOURCE-GOV-*, REQ-SOURCE-DATA-*, REQ-SOURCE-EVENT-*; REQ-USER-ST-*, REQ-UI-SOURCE-* (§4.6) | [source-ndo-requirements.md](post-mvp/source-ndo-requirements.md) / [source-ndo-paper.md](post-mvp/source-ndo-paper.md) |
 
-**Knowledge-base context** (ontology, OVN alignment, gap analysis): [resources.md](resources.md), [agent.md](agent.md), [governance.md](governance.md), [source-ndo-requirements.md](post-mvp/source-ndo-requirements.md). This PRD remains the anchor for MVP user stories and REQ-USER / REQ-RES / REQ-GOV IDs; NDO-wide REQ-NDO-* IDs are defined in `ndo_prima_materia.md` §9; Source-NDO REQ-SOURCE-* IDs are defined in `source-ndo-requirements.md` §8. Group model, work-context, sovereignty and federation IDs (REQ-GROUP-19 to REQ-GROUP-23, REQ-WC-*, REQ-SOV-*, REQ-FED-*) are defined in `lobby-dna.md`; release-scope IDs (REQ-REL-*) are defined in §2.4 above.
+**Knowledge-base context** (ontology, OVN alignment, gap analysis): [resources.md](resources.md), [agent.md](agent.md), [governance.md](governance.md), [source-ndo-requirements.md](post-mvp/source-ndo-requirements.md), [ovn-license-integration.md](post-mvp/ovn-license-integration.md). This PRD remains the anchor for MVP user stories and REQ-USER / REQ-RES / REQ-GOV IDs; NDO-wide REQ-NDO-* IDs are defined in `ndo_prima_materia.md` §9; Source-NDO REQ-SOURCE-* IDs are defined in `source-ndo-requirements.md` §8; OVN License REQ-OVN-* IDs are defined in `ovn-license-integration.md` and summarized in §4.7. Group model, work-context, sovereignty and federation IDs (REQ-GROUP-19 to REQ-GROUP-23, REQ-WC-*, REQ-SOV-*, REQ-FED-*) are defined in `lobby-dna.md`; release-scope IDs (REQ-REL-*) are defined in §2.4 above. The repository `LICENSE.md` is a historical floor-based sketch; the Drive About Licensing draft is the normative license text when frozen.
 
 ### 2.4 Release scope and group model (v0.1.0 and v0.2)
 
@@ -315,6 +316,30 @@ The following requirements apply **only when the host application enables the So
 - **REQ-UI-SOURCE-02**: Source-enabled detail views SHALL display regime state, condition indicators, steward list, and boundary-event history linked to the Layer 0 hash; ordinary Resource and Project detail views SHALL omit these panels
 - **REQ-UI-SOURCE-03**: A Source-enabled application SHALL visualise Source hierarchies and coupling links (watershed → river → resources) when Layer 1/Composition views mature
 - **REQ-UI-SOURCE-04**: Source-enabled applications SHALL provide stewards a dashboard for monitoring obligations, pending regime transitions, and access-affordance rule proposals
+
+## 4.7 OVN License and Protocol Sustainability (Post-MVP)
+
+> **Status**: Normative requirements in [ovn-license-integration.md](post-mvp/ovn-license-integration.md). Implementation phasing: [implementation_plan.md](../implementation_plan.md) §12.8. Current license text: `OVN-license-0.1.md` in the OVN-License writing folder (SPDX `LicenseRef-OVN-0.1`). Historical/counsel source: [About Licensing (Drive)](https://docs.google.com/document/d/12E9LpzyZGY8WS8PnomUOicMgAhLC9Q2X2yoOmV0zsYs/edit). Interop annex R1–R12 / N1–N12: publish.md in that folder. **Not legal advice**; counsel gate REQ-OVN-LEGAL-01. External organizational use outside a recognized P2P relationship remains fee-bearing (sector-blind, including non-transactional internal deployment). Fee/registration carve-outs are research, education, and personal use by a natural person only; de minimis and a 30-day cure are governed parameters (PARAM-07, PARAM-08).
+
+### Two layers (do not collapse)
+
+1. **OVN License — software module (now):** binds `ResourceNature::Digital` NDOs under `PropertyRegime::Commons` or `Nondominium` when the artifact is **software** (and packaged software documentation/methods). Maps annex R1–R12 → `REQ-OVN-L-01`–`L-12`; nice-to-haves N1–N12 → `REQ-OVN-N-01`–`N-12`.
+2. **Protocol sustainability overlay (all NDOs):** universal first-dependency architecture — every NDO HardLinks the bootstrap **Nondominium NDO** (`REQ-OVN-PROTO-03`); when currency enters a wallet, the Layer 1 pool (`REQ-OVN-POOL-*`) distributes a Tier-B-governed share among first-layer dependencies including the protocol NDO. Zero-fee gift/lend → no pool fire. Physical equipment instances are not copyright-licensed under OVN License; they still follow the overlay on wallet inflows.
+
+**Hardware designs:** reserved `REQ-OVN-HW-*` — Drive hardware-module draft not finalized; do not mark designs as covered by the software module.
+
+### Anchors in this PRD
+
+- **REQ-OVN-L-01 – REQ-OVN-L-12**: Software-module minimum features (license mark, signed contribs, stewardship grant, legal steward, dual-level BRA, external-use class, fork inheritance, evidence export). Full text in `ovn-license-integration.md` §3.
+- **REQ-OVN-N-01 – REQ-OVN-N-12**: Nice-to-haves (automated settlement, portals, sponsor vs contributor, etc.). §4 of that document.
+- **REQ-OVN-PROTO-01 – REQ-OVN-PROTO-10**: Bootstrap protocol NDO; anchor in every Group; mandatory HardLink from every NDO; BRA template with Layer 1 pool + non-removable protocol NDO dependency; BenefitReceipt trigger; LicensePayment ≠ Contribution; external payments to protocol wallet; treasury via NDO governance; CapabilitySlot funding; settlement destination.
+- **REQ-OVN-POOL-01 – REQ-OVN-POOL-06**: Layer 1 automatic currency pool (before redistribution; Tier B rate/shapes; Unyt formula carrier; protocol NDO in every pool). See `ovn-license-integration.md` §12.
+- **REQ-OVN-INTENT-01 – REQ-OVN-INTENT-06**: Layer 2 stigmergic commitment machinery (Intents on Layer 0; all contribution types equal; ValueFlows fulfillment; structural independence from Layer 1). See §13.
+- **REQ-OVN-PLACEHOLDER-01 – REQ-OVN-PLACEHOLDER-04**: External dependency placeholder NDOs (creator ≠ contributor; invitation seam; unclaimed-flow configurability). See §16.
+- **PARAM-01 – PARAM-08**: Open experimental parameters (pool rate, shape defaults, grace period, Intent quorum, unclaimed flows, external-use de minimis, external-use cure period) — hypotheses for Tier B/C governance; formatted for Rust/UI comments. See §15.
+- **REQ-OVN-ASSET-01 – REQ-OVN-ASSET-04**: Canonical Layer 1 package/store; single repo acceptable now; versioning DAG deferred; hardware packages await HW module.
+- **REQ-OVN-HW-00**: Placeholder — await hardware module draft.
+- Dual-level BRA revises Group vs NDO benefit roles: see updated `REQ-GROUP-17` in `lobby-dna.md`.
 
 ## 5. Economic Process Requirements
 
@@ -735,3 +760,4 @@ The nondominium system is successful when:
 5. System scales while maintaining decentralized principles
 6. Privacy is preserved while enabling accountability
 7. **(Conditional post-MVP)** Applications whose domain includes generative ecological or knowledge commons can enable Source-NDO so boundary events are visible and stewardship adapts, while Project and mature-resource mutualisation applications remain simple and complete with Agent and Resource primitives
+8. **(Post-MVP)** Software-module OVN License is operable on qualifying Digital Commons/Nondominium NDOs (stewardship grants, lineage, dual-level BRA, evidence export), and the protocol sustainability overlay sustains the bootstrap Nondominium NDO via universal first-dependency architecture (HardLink + Layer 1 pool rate governed by Tier B; see `REQ-OVN-POOL-*` in `ovn-license-integration.md`) without enclosing physical equipment under the software copyright module

@@ -491,6 +491,9 @@ The NDO currently has no social graph and no multi-network affiliation model. An
 | **Pseudonymous participation mode** | Contribution always linked to AgentPubKey | Allow ephemeral agents (agent contributes under a temporary key without linking to Person); contribution is recorded but unlinkable to physical identity |
 | **Agent AI/bot delegation** | Agents must act manually | Define a `DelegatedAgent` relationship: a Person can authorise an AI agent to act on their behalf within defined scope |
 | **Needs and wants** in profile | Not modeled | Add `AgentNeedsWants` as an optional profile extension: what resources the agent needs and what they can offer; enables matching |
+| **Legal steward / representative** | Operational custodian ≠ courtroom / enforcement steward | `REQ-OVN-L-07` — Custodian and/or governance-named representative; separable capacities |
+| **Sponsor vs contributor** | No first-class distinction | `REQ-OVN-N-09` — capital that attracts attention without buying governance |
+| **Individual authorship under Group logging** | Group WorkLog / Contribution may hide individual authors | `REQ-OVN-L-03` — retain individual signed links for stewardship-grant path |
 
 ---
 

@@ -5,7 +5,7 @@
 
 use crate::rule_data::{Accessibility, RuleData, TransferType};
 use crate::types::{
-  LifecycleStage, PropertyRegime, ResourceNature, ResourceScope, Rivalry, VfAction,
+  LicenseKind, LifecycleStage, PropertyRegime, ResourceNature, ResourceScope, Rivalry, VfAction,
 };
 use serde::{Deserialize, Serialize};
 
@@ -244,6 +244,87 @@ pub fn check_scope_coherence(
     ),
     severity: ConstraintSeverity::Hard,
   })
+}
+
+/// License ↔ classification coherence (REQ-OVN-L-01, general license model).
+///
+/// A license relates to the NDO's `property_regime` and attaches only to the
+/// digital face of a resource. Hard violations block the binding at integrity;
+/// Soft violations are advisory.
+///
+/// - Any license on a non-`Digital`/`Hybrid` nature → Hard (licenses attach to
+///   the digital face; a physical instance is not copyright-licensed).
+/// - `OvnLicense` off `Commons`/`Nondominium` → Hard (REQ-OVN-L-01 binding).
+/// - `Proprietary` on `Commons`/`Public`/`Nondominium` → Hard (no enclosure of a
+///   non-ownable regime).
+/// - `PeerProductionLicense`/`Copyleft` on `Private` → Soft advisory.
+pub fn check_license_coherence(
+  ctx: &ResourceClassification,
+  kind: &LicenseKind,
+) -> Vec<ConstraintViolation> {
+  let mut violations = Vec::new();
+
+  if !matches!(
+    ctx.resource_nature,
+    ResourceNature::Digital | ResourceNature::Hybrid
+  ) {
+    violations.push(ConstraintViolation {
+      rule_id: "license_requires_digital_nature".to_string(),
+      message: format!(
+        "A license attaches to the digital face of a resource; {:?} cannot carry one.",
+        ctx.resource_nature
+      ),
+      severity: ConstraintSeverity::Hard,
+    });
+  }
+
+  match kind {
+    LicenseKind::OvnLicense => {
+      if !matches!(
+        ctx.property_regime,
+        PropertyRegime::Commons | PropertyRegime::Nondominium
+      ) {
+        violations.push(ConstraintViolation {
+          rule_id: "ovn_license_requires_commons_or_nondominium".to_string(),
+          message: format!(
+            "The OVN License software module binds only Commons or Nondominium NDOs \
+             (REQ-OVN-L-01); this NDO is {:?}.",
+            ctx.property_regime
+          ),
+          severity: ConstraintSeverity::Hard,
+        });
+      }
+    }
+    LicenseKind::Proprietary => {
+      if matches!(
+        ctx.property_regime,
+        PropertyRegime::Commons | PropertyRegime::Public | PropertyRegime::Nondominium
+      ) {
+        violations.push(ConstraintViolation {
+          rule_id: "proprietary_license_encloses_open_regime".to_string(),
+          message: format!(
+            "A proprietary license cannot enclose a {:?} resource.",
+            ctx.property_regime
+          ),
+          severity: ConstraintSeverity::Hard,
+        });
+      }
+    }
+    LicenseKind::PeerProductionLicense | LicenseKind::Copyleft => {
+      if matches!(ctx.property_regime, PropertyRegime::Private) {
+        violations.push(ConstraintViolation {
+          rule_id: "reciprocity_license_on_private_regime".to_string(),
+          message: "A copyleft / Peer Production License expresses reciprocity; a Private \
+                    (individually owned) regime is an unusual pairing."
+            .to_string(),
+          severity: ConstraintSeverity::Soft,
+        });
+      }
+    }
+    LicenseKind::Permissive | LicenseKind::Custom(_) => {}
+  }
+
+  violations
 }
 
 /// Compose action-execution predicates.
@@ -525,5 +606,85 @@ mod tests {
         );
       }
     }
+  }
+
+  #[test]
+  fn ovn_license_ok_on_digital_commons() {
+    let v = check_license_coherence(
+      &ctx(ResourceNature::Digital, PropertyRegime::Commons, None),
+      &LicenseKind::OvnLicense,
+    );
+    assert!(v.is_empty());
+  }
+
+  #[test]
+  fn ovn_license_ok_on_digital_nondominium() {
+    let v = check_license_coherence(
+      &ctx(ResourceNature::Digital, PropertyRegime::Nondominium, None),
+      &LicenseKind::OvnLicense,
+    );
+    assert!(v.is_empty());
+  }
+
+  #[test]
+  fn ovn_license_hard_on_private() {
+    let v = check_license_coherence(
+      &ctx(ResourceNature::Digital, PropertyRegime::Private, None),
+      &LicenseKind::OvnLicense,
+    );
+    assert!(has_hard_violation(&v));
+    assert_eq!(v[0].rule_id, "ovn_license_requires_commons_or_nondominium");
+  }
+
+  #[test]
+  fn any_license_hard_on_physical() {
+    let v = check_license_coherence(
+      &ctx(ResourceNature::Physical, PropertyRegime::Commons, None),
+      &LicenseKind::OvnLicense,
+    );
+    assert!(has_hard_violation(&v));
+    assert!(v.iter().any(|x| x.rule_id == "license_requires_digital_nature"));
+  }
+
+  #[test]
+  fn proprietary_hard_on_nondominium() {
+    let v = check_license_coherence(
+      &ctx(ResourceNature::Digital, PropertyRegime::Nondominium, None),
+      &LicenseKind::Proprietary,
+    );
+    assert!(has_hard_violation(&v));
+    assert_eq!(v[0].rule_id, "proprietary_license_encloses_open_regime");
+  }
+
+  #[test]
+  fn proprietary_ok_on_private_digital() {
+    let v = check_license_coherence(
+      &ctx(ResourceNature::Digital, PropertyRegime::Private, None),
+      &LicenseKind::Proprietary,
+    );
+    assert!(v.is_empty());
+  }
+
+  #[test]
+  fn ppl_soft_on_private() {
+    let v = check_license_coherence(
+      &ctx(ResourceNature::Digital, PropertyRegime::Private, None),
+      &LicenseKind::PeerProductionLicense,
+    );
+    assert!(!has_hard_violation(&v));
+    assert_eq!(v[0].rule_id, "reciprocity_license_on_private_regime");
+  }
+
+  #[test]
+  fn openness_ladder_orders_enclosure_to_open() {
+    // Opening (Proprietary -> Permissive) ranks up; closing ranks down.
+    assert!(
+      LicenseKind::Permissive.openness_rank() > LicenseKind::Proprietary.openness_rank()
+    );
+    assert!(
+      LicenseKind::OvnLicense.openness_rank() > LicenseKind::Copyleft.openness_rank()
+    );
+    assert!(LicenseKind::Custom("x".into()).openness_rank().is_none());
+    assert!(LicenseKind::OvnLicense.is_irrevocable());
   }
 }

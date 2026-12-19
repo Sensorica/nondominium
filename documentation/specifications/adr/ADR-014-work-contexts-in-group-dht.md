@@ -74,7 +74,10 @@ These are the questions listed on the requirements pull request (#171) and on it
 - **Dormant entry types in v0.1.0.** Recreate the pilot groups in v0.2 (the lean, the pilot has two developers), or ship the work-context types dormant.
 - **Federation governance in Moss, and a federation layer in standalone.** Both undecided.
 - **Whether the Lobby DNA role is present in the Moss build.**
-- **Benefit redistribution at the work-context level**, which REQ-GROUP-17 gives to NDO governance.
+- **Benefit redistribution at the work-context level.** Revised `REQ-GROUP-17` gives
+  venture BRA for **Group-received** benefits to Group governance (first-layer NDO hops,
+  then remainder); NDO BRA stays on NDO-received shares (`REQ-OVN-L-09`). Whether a
+  work context may run its own BRA table, or only participates via Group/NDO BRAs, is open.
 - **A project's digital twin**, which REQ-AGENT-02 allows and REQ-WC-02 appears to exclude.
 
 ## Where this lives in code

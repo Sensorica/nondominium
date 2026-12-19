@@ -34,6 +34,15 @@ participate without wholesale migration.
 - **Embedded governance.** Resources carry their own access and transfer rules as
   `GovernanceRule` entries on `ResourceSpecification`. The governance zome is a
   state-transition operator, not a policy server.
+- **OVN License spirit + protocol sustainability.** Software-module OVN License binds
+  qualifying Digital Commons/Nondominium software NDOs (stewardship grants, lineage,
+  dual-level BRA; SPDX `LicenseRef-OVN-0.1`). Separately, every NDO HardLinks the
+  bootstrap Nondominium NDO as a universal first-layer dependency. When currency
+  enters a wallet, the governed Layer 1 pool shares inflows among those dependencies,
+  including the protocol NDO on the same terms as any other — no privileged fixed
+  trickle — without enclosing physical equipment under the software copyright module.
+  Hardware-design module deferred.
+  Normative: `documentation/requirements/post-mvp/ovn-license-integration.md`.
 
 ## Operating Principles for the AI
 - **Prefer correctness over cleverness.** This is governance infrastructure for real
@@ -62,5 +71,5 @@ participate without wholesale migration.
 - Holochain learning content not specific to this codebase. The `holochain-agent-skill`
   covers Holochain generally; this TELOS is for Nondominium-specific decisions.
 - Personal or spiritual contexts. Use a personal-level AI session.
-- Speculation about post-MVP integrations (Unyt, Flowsta) without first reading their
+- Speculation about post-MVP integrations (Unyt, Flowsta, OVN License) without first reading their
   integration docs in `documentation/requirements/post-mvp/`.

@@ -5,6 +5,9 @@
 		},
 		{
 			"path": "../../../../nondominium-design-system"
+		},
+		{
+			"path": "../../../../ovn-license"
 		}
 	],
 	"settings": {}

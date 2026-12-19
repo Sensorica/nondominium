@@ -1188,3 +1188,283 @@ async fn resource_spec_persists_digital_locator() {
         Some("bafybei.testcid")
     );
 }
+
+// ---------------------------------------------------------------------------
+// License binding (REQ-OVN-L-01, REQ-OVN-L-06) — general license model and the
+// anti-enclosure relicensing ratchet.
+// ---------------------------------------------------------------------------
+
+/// Externally-tagged mirror of `nondominium_shared::types::LicenseKind`.
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
+enum LicenseKindMirror {
+    OvnLicense,
+    PeerProductionLicense,
+    Copyleft,
+    Permissive,
+    Proprietary,
+    Custom(String),
+}
+
+/// Mirror of `zome_resource_coordinator::license::BindLicenseInput`.
+#[derive(Debug, Serialize, Deserialize)]
+struct BindLicenseInput {
+    ndo_identity_hash: ActionHash,
+    kind: LicenseKindMirror,
+    license_id: String,
+    license_version: String,
+    spdx_id: Option<String>,
+    coverage_explicit: bool,
+    note: Option<String>,
+}
+
+/// Mirror of `zome_resource_coordinator::license::UpdateLicenseBindingInput`.
+#[derive(Debug, Serialize, Deserialize)]
+struct UpdateLicenseBindingInput {
+    original_action_hash: ActionHash,
+    previous_action_hash: ActionHash,
+    new_kind: LicenseKindMirror,
+    license_id: String,
+    license_version: String,
+    spdx_id: Option<String>,
+    coverage_explicit: bool,
+    note: Option<String>,
+}
+
+fn bind_input(ndo: ActionHash, kind: LicenseKindMirror, id: &str) -> BindLicenseInput {
+    BindLicenseInput {
+        ndo_identity_hash: ndo,
+        kind,
+        license_id: id.to_string(),
+        license_version: "0.1".to_string(),
+        spdx_id: None,
+        coverage_explicit: true,
+        note: None,
+    }
+}
+
+fn relicense_input(
+    original: ActionHash,
+    previous: ActionHash,
+    new_kind: LicenseKindMirror,
+    id: &str,
+) -> UpdateLicenseBindingInput {
+    UpdateLicenseBindingInput {
+        original_action_hash: original,
+        previous_action_hash: previous,
+        new_kind,
+        license_id: id.to_string(),
+        license_version: "0.1".to_string(),
+        spdx_id: None,
+        coverage_explicit: true,
+        note: None,
+    }
+}
+
+/// Binding the OVN License to a Commons + Digital NDO succeeds and is discoverable.
+#[tokio::test(flavor = "multi_thread")]
+async fn license_bind_ovn_on_commons_digital_succeeds() {
+    let (conductors, alice, _bob) = setup_two_agents().await;
+
+    let ndo = create_ndo_classified(
+        &conductors,
+        &alice,
+        "OVN Software NDO",
+        "Active",
+        "Commons",
+        "Digital",
+    )
+    .await;
+
+    let record: Record = conductors[0]
+        .call(
+            &alice.zome("zome_resource"),
+            "bind_license",
+            bind_input(ndo.clone(), LicenseKindMirror::OvnLicense, "OVN-License"),
+        )
+        .await;
+    assert!(record.entry().as_option().is_some(), "binding must persist");
+
+    let fetched: Option<Record> = conductors[0]
+        .call(&alice.zome("zome_resource"), "get_license", ndo)
+        .await;
+    assert!(fetched.is_some(), "get_license must find the bound license");
+}
+
+/// A license attaches only to the digital face: binding to a Physical NDO is rejected.
+#[tokio::test(flavor = "multi_thread")]
+async fn license_rejects_physical_nature() {
+    let (conductors, alice, _bob) = setup_two_agents().await;
+
+    let ndo = create_ndo_classified(
+        &conductors,
+        &alice,
+        "Physical Tool NDO",
+        "Active",
+        "Commons",
+        "Physical",
+    )
+    .await;
+
+    let result = conductors[0]
+        .call_fallible::<_, Record>(
+            &alice.zome("zome_resource"),
+            "bind_license",
+            bind_input(ndo, LicenseKindMirror::Permissive, "MIT"),
+        )
+        .await;
+    assert!(result.is_err(), "a license cannot bind to a Physical NDO");
+}
+
+/// The OVN License software module binds only Commons / Nondominium NDOs.
+#[tokio::test(flavor = "multi_thread")]
+async fn license_rejects_ovn_on_private_regime() {
+    let (conductors, alice, _bob) = setup_two_agents().await;
+
+    let ndo = create_ndo_classified(
+        &conductors,
+        &alice,
+        "Private Digital NDO",
+        "Active",
+        "Private",
+        "Digital",
+    )
+    .await;
+
+    let result = conductors[0]
+        .call_fallible::<_, Record>(
+            &alice.zome("zome_resource"),
+            "bind_license",
+            bind_input(ndo, LicenseKindMirror::OvnLicense, "OVN-License"),
+        )
+        .await;
+    assert!(
+        result.is_err(),
+        "OVN License must reject a Private-regime NDO"
+    );
+}
+
+/// Relicensing may open: Proprietary → Permissive on a Private Digital NDO is allowed.
+#[tokio::test(flavor = "multi_thread")]
+async fn license_relicense_opening_allowed() {
+    let (conductors, alice, _bob) = setup_two_agents().await;
+
+    let ndo = create_ndo_classified(
+        &conductors,
+        &alice,
+        "Opening NDO",
+        "Active",
+        "Private",
+        "Digital",
+    )
+    .await;
+
+    let bound: Record = conductors[0]
+        .call(
+            &alice.zome("zome_resource"),
+            "bind_license",
+            bind_input(ndo, LicenseKindMirror::Proprietary, "All-Rights-Reserved"),
+        )
+        .await;
+    let original = bound.action_address().clone();
+
+    let updated: Record = conductors[0]
+        .call(
+            &alice.zome("zome_resource"),
+            "update_license_binding",
+            relicense_input(
+                original.clone(),
+                original,
+                LicenseKindMirror::Permissive,
+                "MIT",
+            ),
+        )
+        .await;
+    assert!(
+        updated.entry().as_option().is_some(),
+        "opening relicense must succeed"
+    );
+}
+
+/// The ratchet is opening-only: Permissive → Proprietary (toward enclosure) is rejected.
+#[tokio::test(flavor = "multi_thread")]
+async fn license_relicense_closing_rejected() {
+    let (conductors, alice, _bob) = setup_two_agents().await;
+
+    let ndo = create_ndo_classified(
+        &conductors,
+        &alice,
+        "Closing NDO",
+        "Active",
+        "Private",
+        "Digital",
+    )
+    .await;
+
+    let bound: Record = conductors[0]
+        .call(
+            &alice.zome("zome_resource"),
+            "bind_license",
+            bind_input(ndo, LicenseKindMirror::Permissive, "MIT"),
+        )
+        .await;
+    let original = bound.action_address().clone();
+
+    let result = conductors[0]
+        .call_fallible::<_, Record>(
+            &alice.zome("zome_resource"),
+            "update_license_binding",
+            relicense_input(
+                original.clone(),
+                original,
+                LicenseKindMirror::Proprietary,
+                "All-Rights-Reserved",
+            ),
+        )
+        .await;
+    assert!(
+        result.is_err(),
+        "closing relicense (toward enclosure) must be rejected"
+    );
+}
+
+/// An OVN License binding is irrevocable: any relicense attempt is rejected.
+#[tokio::test(flavor = "multi_thread")]
+async fn license_ovn_irrevocable_rejected() {
+    let (conductors, alice, _bob) = setup_two_agents().await;
+
+    let ndo = create_ndo_classified(
+        &conductors,
+        &alice,
+        "Irrevocable NDO",
+        "Active",
+        "Commons",
+        "Digital",
+    )
+    .await;
+
+    let bound: Record = conductors[0]
+        .call(
+            &alice.zome("zome_resource"),
+            "bind_license",
+            bind_input(ndo, LicenseKindMirror::OvnLicense, "OVN-License"),
+        )
+        .await;
+    let original = bound.action_address().clone();
+
+    let result = conductors[0]
+        .call_fallible::<_, Record>(
+            &alice.zome("zome_resource"),
+            "update_license_binding",
+            relicense_input(
+                original.clone(),
+                original,
+                LicenseKindMirror::Copyleft,
+                "AGPL-3.0",
+            ),
+        )
+        .await;
+    assert!(
+        result.is_err(),
+        "an irrevocable OVN License binding cannot be changed"
+    );
+}

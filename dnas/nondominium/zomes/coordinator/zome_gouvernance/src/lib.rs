@@ -13,6 +13,13 @@ pub mod validation;
 pub mod agreement;
 pub mod contribution;
 pub mod hard_link;
+// OVN License software module (REQ-OVN-L-06/07, REQ-OVN-PROTO-05)
+pub mod benefit_receipt;
+pub mod evidence;
+pub mod legal_steward;
+pub mod stewardship;
+// OVN License Layer 1/2 implementation seams (comment-only; Phase B+)
+pub mod ovn_layer12_seams;
 // Phase B: governance-as-operator transition interface (parallel path)
 pub mod transition;
 
@@ -25,6 +32,10 @@ pub use validation::*;
 pub use agreement::*;
 pub use contribution::*;
 pub use hard_link::*;
+pub use benefit_receipt::*;
+pub use evidence::*;
+pub use legal_steward::*;
+pub use stewardship::*;
 pub use transition::*;
 
 #[allow(clippy::large_enum_variant)]
