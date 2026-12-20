@@ -769,7 +769,7 @@ pub struct CreateAgreementInput {
 **Integrity validation**:
 - `primary_accountable` must be non-empty
 - Each `clause.share_percent` must be in `[0.0, 100.0]`
-- Sum of all `share_percent` values must not exceed `100.0`
+- The shares must total 100% within 0.01 percentage points (99.99% to 100.01%, inclusive).
 
 #### `update_agreement(input: UpdateAgreementInput) -> ExternResult<ActionHash>`
 
@@ -785,7 +785,8 @@ pub struct UpdateAgreementInput {
 }
 ```
 
-**Integrity validation**: `version` must equal `previous.version + 1` (enforced by HDI).
+**Integrity validation**: The same share and `primary_accountable` checks apply as on creation.
+`version` must equal `previous.version + 1` and `ndo_identity_hash` must stay the same.
 
 #### `get_current_agreement(ndo_identity_hash: ActionHash) -> ExternResult<Option<AgreementRecord>>`
 
