@@ -393,9 +393,11 @@ fn validate_agreement_content(a: &Agreement) -> ExternResult<ValidateCallbackRes
     }
   }
   let total: f64 = a.clauses.iter().map(|c| c.share_percent).sum();
-  if total > 100.0 {
+  // Summing decimal shares can round just past either inclusive boundary.
+  let roundoff = 100.0 * f64::EPSILON * a.clauses.len() as f64;
+  if (total - 100.0).abs() > 0.01 + roundoff {
     return Ok(ValidateCallbackResult::Invalid(
-      "sum of clause.share_percent must not exceed 100.0".to_string(),
+      "sum of clause.share_percent must be 100.0 (±0.01)".to_string(),
     ));
   }
   Ok(ValidateCallbackResult::Valid)

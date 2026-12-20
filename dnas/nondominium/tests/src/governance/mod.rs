@@ -109,75 +109,129 @@ struct NdoOutput {
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
-/// Create an Agreement (v1), then update it to v2, then verify get_current_agreement
-/// resolves the update chain to the latest version.
-/// TODO: Requires AccountableAgent role. Test needs create_person + assign_person_role
-/// setup before calling create_agreement. See governance/role.rs assign_person_role.
+/// Agreement shares must total 100% (±0.01) on both create and update.
 #[tokio::test(flavor = "multi_thread")]
-#[ignore]
 async fn create_and_get_agreement() {
-    let (conductors, cell_alice, _cell_bob) = setup_two_agents().await;
+    #[derive(Debug, Serialize, Deserialize)]
+    struct PersonInput {
+        name: String,
+        avatar_url: Option<String>,
+        bio: Option<String>,
+    }
 
-    let ndo_hash = ActionHash::from_raw_36(vec![1u8; 36]);
-    let alice_key = cell_alice.agent_pubkey().clone();
+    #[derive(Debug, Serialize, Deserialize)]
+    struct PersonRoleInput {
+        agent_pubkey: AgentPubKey,
+        role_name: String,
+        description: Option<String>,
+    }
 
-    let clause = BenefitClause {
-        receiver: BeneficiaryRef::Agent(alice_key.clone()),
-        share_percent: 100.0,
+    let (conductors, cell_alice, cell_bob, cell_carol) = setup_three_agents().await;
+    let alice = &conductors[0];
+    let person = cell_alice.zome("zome_person");
+    let governance = cell_alice.zome("zome_gouvernance");
+    let alice_key = cell_alice.agent_pubkey();
+
+    let _: Record = alice
+        .call(
+            &person,
+            "create_person",
+            PersonInput {
+                name: "Alice".into(),
+                avatar_url: None,
+                bio: None,
+            },
+        )
+        .await;
+    let _: Record = alice
+        .call(
+            &person,
+            "assign_person_role",
+            PersonRoleInput {
+                agent_pubkey: alice_key.clone(),
+                role_name: "Accountable Agent".into(),
+                description: None,
+            },
+        )
+        .await;
+
+    let clause = |agent: &AgentPubKey, share_percent| BenefitClause {
+        receiver: BeneficiaryRef::Agent(agent.clone()),
+        share_percent,
         benefit_type: BenefitType::Monetary,
         note: None,
     };
+    let shares = |a, b, c| {
+        vec![
+            clause(alice_key, a),
+            clause(cell_bob.agent_pubkey(), b),
+            clause(cell_carol.agent_pubkey(), c),
+        ]
+    };
+    let create = |id, clauses| CreateAgreementInput {
+        ndo_identity_hash: ActionHash::from_raw_36(vec![id; 36]),
+        clauses,
+        primary_accountable: vec![alice_key.clone()],
+    };
+    let update = |original_action_hash, clauses| UpdateAgreementInput {
+        original_action_hash,
+        clauses,
+        primary_accountable: vec![alice_key.clone()],
+    };
 
-    // Create Agreement v1
-    let v1_hash: ActionHash = conductors[0]
-        .call(
-            &cell_alice.zome("zome_gouvernance"),
-            "create_agreement",
-            CreateAgreementInput {
-                ndo_identity_hash: ndo_hash.clone(),
-                clauses: vec![clause.clone()],
-                primary_accountable: vec![alice_key.clone()],
-            },
-        )
+    let input = create(1, shares(20.0, 30.0, 50.0));
+    let ndo_hash = input.ndo_identity_hash.clone();
+    let v1: ActionHash = alice.call(&governance, "create_agreement", input).await;
+
+    // Each share is valid on its own. Only the total should fail.
+    for (total, clauses) in [
+        (99.9, shares(20.0, 30.0, 49.9)),
+        (99.989, shares(20.0, 30.0, 49.989)),
+        (100.011, shares(20.0, 30.0, 50.011)),
+        (100.2, shares(20.0, 30.0, 50.2)),
+        (0.0, vec![]),
+    ] {
+        let creation: Result<ActionHash, _> = alice
+            .call_fallible(&governance, "create_agreement", create(2, clauses.clone()))
+            .await;
+        let revision: Result<ActionHash, _> = alice
+            .call_fallible(&governance, "update_agreement", update(v1.clone(), clauses))
+            .await;
+        for (operation, result) in [("create", creation), ("update", revision)] {
+            let Err(err) = result else {
+                panic!("{operation} accepted {total}%");
+            };
+            assert!(
+                format!("{err:?}").contains("sum of clause.share_percent"),
+                "unexpected error: {err:?}"
+            );
+        }
+    }
+
+    // Rejected updates must leave v1 current.
+    let current: Option<AgreementRecord> = alice
+        .call(&governance, "get_current_agreement", ndo_hash.clone())
         .await;
+    let current = current.expect("v1 agreement should exist");
+    assert_eq!(current.action_hash, v1);
+    assert_eq!(current.entry.version, 1);
+    assert_eq!(current.entry.ndo_identity_hash, ndo_hash);
 
-    // Retrieve via get_current_agreement — should be v1
-    let record_v1: Option<AgreementRecord> = conductors[0]
-        .call(
-            &cell_alice.zome("zome_gouvernance"),
-            "get_current_agreement",
-            ndo_hash.clone(),
-        )
+    // These decimal splits round just outside the inclusive endpoints in f64.
+    let lower = shares(24.03, 39.98, 35.98); // 99.99%
+    let upper = shares(24.03, 39.99, 35.99); // 100.01%
+    let _: ActionHash = alice
+        .call(&governance, "create_agreement", create(2, lower))
         .await;
-
-    let record_v1 = record_v1.expect("v1 agreement should exist");
-    assert_eq!(record_v1.entry.version, 1);
-    assert_eq!(record_v1.entry.ndo_identity_hash, ndo_hash);
-
-    // Update to v2
-    let _v2_hash: ActionHash = conductors[0]
-        .call(
-            &cell_alice.zome("zome_gouvernance"),
-            "update_agreement",
-            UpdateAgreementInput {
-                original_action_hash: v1_hash,
-                clauses: vec![clause],
-                primary_accountable: vec![alice_key],
-            },
-        )
+    let v2: ActionHash = alice
+        .call(&governance, "update_agreement", update(v1, upper))
         .await;
-
-    // get_current_agreement should now resolve to v2
-    let record_v2: Option<AgreementRecord> = conductors[0]
-        .call(
-            &cell_alice.zome("zome_gouvernance"),
-            "get_current_agreement",
-            ndo_hash,
-        )
+    let current: Option<AgreementRecord> = alice
+        .call(&governance, "get_current_agreement", ndo_hash)
         .await;
-
-    let record_v2 = record_v2.expect("v2 agreement should exist");
-    assert_eq!(record_v2.entry.version, 2, "version should increment to 2 after update");
+    let current = current.expect("v2 agreement should exist");
+    assert_eq!(current.action_hash, v2);
+    assert_eq!(current.entry.version, 2);
 }
 
 /// Record a Work contribution for an NDO, then retrieve it by NDO hash and by

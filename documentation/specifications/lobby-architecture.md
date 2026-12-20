@@ -655,10 +655,11 @@ create Agreement:
   author must hold AccountableAgent or PrimaryAccountableAgent role (cross-zome check)
   primary_accountable non-empty
   all clause.share_percent in [0.0, 100.0]
-  sum of clause.share_percent <= 100.0
+  sum of clause.share_percent in [99.99, 100.01] (inclusive)
 
 update Agreement:
   author must hold AccountableAgent or PrimaryAccountableAgent role (cross-zome check)
+  same primary_accountable and share validation as on create
   version must equal previous.version + 1
   ndo_identity_hash immutable
 
